@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model Output Replay — 3D Jōmon Artifact Gaze &amp; Speech (v2.3)</title>
+
+  <!-- KaTeX (architecture page) — auto-render scoped to #page-arch only -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.getElementById('page-arch'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+
+  <style>
+    /* ============================================================
+       MERGE SHELL — the only new CSS. Pages' own styles are below,
+       unchanged; selectors are only prefixed with their page id.
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #0e1117; }
+    body.on-arch { background: var(--paper); }
+    [hidden] { display: none !important; }
+    #page-results { min-height: 100vh; }
+    #page-arch { min-height: 100vh; }
+
+    /* ============================================================
+       PAGE 1 — results.html styles (verbatim declarations,
+       selectors scoped to #page-results; original html/body rules
+       applied to the page container)
+       ============================================================ */
+    #page-results {
+      background: #0e1117;
+      color: #e5e7eb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+    }
+    #page-results .page {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px 18px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #page-results .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #page-results .header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #f9fafb;
+    }
+    #page-results .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #page-results .sub {
+      font-size: 0.84rem;
+      color: #9ca3af;
+    }
+    #page-results .tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid #262c3a;
+      background: #161920;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    #page-results .tag b { color: #90e0ef; }
+
+    /* ---- Top 4-column control bar matching index.html ---- */
+    #page-results .controls-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 12px;
+      background: #161920;
+      border: 1px solid #262c3a;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    #page-results .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #page-results .ctrl-group label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+    }
+    #page-results select, #page-results input[type="range"] {
+      width: 100%;
+      background: #0f131a;
+      color: #f3f4f6;
+      border: 1px solid #333b4d;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 0.84rem;
+    }
+    #page-results input[type="range"] {
+      padding: 4px 0;
+      background: transparent;
+      border: none;
+      accent-color: #4cc9f0;
+    }
+
+    /* ---- Main grid: 3D viewports + commentary transcript panel ---- */
+    #page-results .main-grid {
+      display: grid;
+      grid-template-columns: 2.15fr 0.85fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    #page-results .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    #page-results .views-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      height: 430px;
+    }
+    #page-results .view-card {
+      background: #161920;
+      border: 1px solid #262c3a;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+    #page-results .view-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    #page-results .view-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #90e0ef;
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+    #page-results .btn {
+      background: #2b2d42;
+      color: #f9fafb;
+      border: 1px solid #49506b;
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #page-results .btn:hover { background: #373a54; }
+    #page-results .btn.active {
+      background: #4cc9f0;
+      color: #0e1117;
+      border-color: #4cc9f0;
+      font-weight: 700;
+    }
+    #page-results .btn-play {
+      background: #e63946;
+      border-color: #e63946;
+      font-weight: 700;
+      padding: 4px 11px;
+    }
+    #page-results .btn-play:hover { background: #d62839; }
+    #page-results .pov-chk {
+      font-size: 0.74rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    #page-results .canvas-mount {
+      flex: 1;
+      width: 100%;
+      min-height: 200px;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: grab;
+      background: #161920;
+      position: relative;
+    }
+    #page-results .canvas-mount canvas { display: block; touch-action: none; }
+
+    /* ---- Media / scrubber / legend bar matching index.html ---- */
+    #page-results .media-card {
+      background: #161920;
+      border: 1px solid #262c3a;
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #page-results .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    #page-results .hud-utt {
+      flex: 1;
+      min-width: 220px;
+      height: 26px;
+      line-height: 26px;
+      padding: 0 10px;
+      background: #1f2430;
+      border-left: 4px solid #2ecc71;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e9fffa;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #page-results .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      align-items: center;
+    }
+    #page-results .legend i {
+      display: inline-block;
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+    #page-results .legend i.dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    #page-results .seek-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #9ca3af;
+    }
+    #page-results .seek-row input[type="range"] { flex: 1; }
+
+    /* ---- Right column: Emitted Commentary Panel matching index.html ---- */
+    #page-results .tx-panel {
+      background: #161920;
+      border: 1px solid #262c3a;
+      border-radius: 8px;
+      padding: 12px;
+      height: 552px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    #page-results .tx-heading {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #f9fafb;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #page-results .tx-row {
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      border-left: 3px solid transparent;
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    #page-results .tx-row:hover { background: rgba(255, 255, 255, 0.06); }
+    #page-results .tx-row.active {
+      background: rgba(46, 204, 113, 0.22);
+      border-left-color: #2ecc71;
+    }
+    #page-results .tx-time {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+    }
+    #page-results .tx-text {
+      font-size: 0.82rem;
+      color: #e5e7eb;
+      margin-top: 2px;
+      line-height: 1.38;
+    }
+    #page-results .tx-raw {
+      font-size: 0.72rem;
+      color: #6b7280;
+      margin-top: 2px;
+      font-family: ui-monospace, monospace;
+    }
+
+    /* ---- Telemetry chips & cards ---- */
+    #page-results .hud-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #page-results .chip {
+      font-size: 0.74rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #262c3a;
+      background: #161920;
+      color: #cbd5e1;
+    }
+    #page-results .chip b { color: #f9fafb; }
+    #page-results .chip.ok b { color: #2ecc71; }
+    #page-results .chip.bad b { color: #e63946; }
+    #page-results .chip.info b { color: #4cc9f0; }
+
+    #page-results .panel {
+      background: #161920;
+      border: 1px solid #262c3a;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    #page-results .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    #page-results .panel-head h2 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #f9fafb;
+    }
+    #page-results .panel-head .sub { font-size: 0.78rem; }
+
+    #page-results .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    #page-results .stat-card {
+      background: #10131a;
+      border: 1px solid #262c3a;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    #page-results .stat-card h4 {
+      margin: 0 0 8px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #90e0ef;
+    }
+    #page-results .kv {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      line-height: 1.65;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    #page-results .kv span { color: #9ca3af; }
+    #page-results .kv b.ok { color: #2ecc71; }
+    #page-results .kv b.bad { color: #e63946; }
+    #page-results canvas.spark {
+      width: 100%;
+      height: 54px;
+      display: block;
+      background: #0e1117;
+      border-radius: 4px;
+      margin-top: 6px;
+      border: 1px solid #262c3a;
+    }
+
+    /* ---- Model Diagram (Simple & Complete views) ---- */
+    #page-results .dg-wrap {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.9fr) minmax(360px, 1.5fr) minmax(220px, 0.9fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+    #page-results .dg-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    #page-results .dg-col h4 {
+      margin: 0;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #90e0ef;
+    }
+    #page-results .dg-canvas {
+      width: 100%;
+      height: 220px;
+      background: #0e1117;
+      border: 1px solid #262c3a;
+      border-radius: 6px;
+    }
+    #page-results .dg-box {
+      border: 1px solid #262c3a;
+      background: #10131a;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: #d1d5db;
+    }
+    #page-results .dg-box b {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ffd166;
+      margin-bottom: 4px;
+    }
+    #page-results .dg-mid {
+      border: 1px solid #262c3a;
+      border-radius: 6px;
+      background: #10131a;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    #page-results .sch-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    #page-results .sch-row.full-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    #page-results .mod {
+      border: 1px solid #333b4d;
+      border-radius: 6px;
+      padding: 7px;
+      background: #161920;
+      min-width: 0;
+    }
+    #page-results .mod b {
+      display: block;
+      font-size: 0.72rem;
+      margin-bottom: 4px;
+      color: #90e0ef;
+    }
+    #page-results .mod span {
+      display: block;
+      font-size: 0.68rem;
+      line-height: 1.42;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #cbd5e1;
+      white-space: pre-line;
+    }
+    #page-results .mod.m-in { border-top: 2px solid #ffd166; }
+    #page-results .mod.m-enc { border-top: 2px solid #4cc9f0; }
+    #page-results .mod.m-flow { border-top: 2px solid #2ecc71; }
+    #page-results .mod.m-ray { border-top: 2px solid #a78bfa; }
+    #page-results .mod.m-out { border-top: 2px solid #e63946; }
+    #page-results .dg-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    #page-results .dg-links a {
+      font-size: 0.72rem;
+      font-family: ui-monospace, monospace;
+      color: #90e0ef;
+      text-decoration: none;
+      background: #161920;
+      border: 1px solid #333b4d;
+      border-radius: 4px;
+      padding: 4px 8px;
+    }
+    #page-results .dg-links a:hover { border-color: #4cc9f0; }
+
+    #page-results .dg-stages {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    #page-results .dg-stage {
+      border: 1px solid #262c3a;
+      border-radius: 6px;
+      background: #10131a;
+      padding: 8px 10px;
+    }
+    #page-results .dg-stage b {
+      display: block;
+      font-size: 0.76rem;
+      color: #90e0ef;
+      margin-bottom: 4px;
+    }
+    #page-results .dg-stage pre {
+      margin: 0;
+      font-size: 0.71rem;
+      line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+
+    #page-results table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    #page-results th, #page-results td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid #262c3a;
+    }
+    #page-results th {
+      color: #90e0ef;
+      font-weight: 700;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+    }
+    #page-results td.num { text-align: right; }
+    #page-results tbody tr:hover td { background: rgba(255, 255, 255, 0.03); }
+    #page-results tbody tr.best td { background: rgba(46, 204, 113, 0.12); }
+
+    #page-results .note {
+      border: 1px solid #49506b;
+      background: #1f2430;
+      color: #e5e7eb;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+    #page-results .note code {
+      background: #0f131a;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #ffd166;
+    }
+
+    @media (max-width: 1020px) {
+      #page-results .controls-bar { grid-template-columns: 1fr 1fr; }
+      #page-results .main-grid { grid-template-columns: 1fr; }
+      #page-results .views-pair { grid-template-columns: 1fr; height: auto; }
+      #page-results .view-card { height: 340px; }
+      #page-results .tx-panel { height: 320px; }
+      #page-results .dg-wrap { grid-template-columns: 1fr; }
+      #page-results .dg-stages { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      #page-results .controls-bar { grid-template-columns: 1fr; }
+      #page-results .sch-row, #page-results .sch-row.full-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       PAGE 2 — model_architecture.html styles (verbatim declarations,
+       selectors scoped to #page-arch; original body rules applied to
+       the page container; :root vars kept global — page 1 uses none)
+       ============================================================ */
+    :root{
+      --paper:#fbfaf8; --ink:#22201d; --muted:#6d675f; --line:#ddd8d0;
+      --panel:#f4f1ec; --accent:#9c4a2f; --frozen:#5a6b7a; --train:#9c4a2f;
+      --stage:#2b5b6c;
+    }
+    #page-arch{background:var(--paper);color:var(--ink);
+         font:16.5px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    #page-arch .wrap{max-width:1280px;margin:0 auto;padding:52px 26px 110px}
+    #page-arch h1{font-size:31px;line-height:1.22;margin:0 0 8px;font-weight:700;letter-spacing:-.2px}
+    #page-arch h2{font-size:23px;margin:56px 0 12px;font-weight:700;border-bottom:2px solid var(--line);padding-bottom:8px}
+    #page-arch h3{font-size:17px;margin:28px 0 8px;font-weight:700}
+    #page-arch p{margin:10px 0}
+    #page-arch .sub{color:var(--muted);font-size:16px;margin:0 0 26px;max-width:86ch}
+    #page-arch code,#page-arch .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
+    #page-arch code{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 5px}
+    #page-arch table{border-collapse:collapse;width:100%;font-size:14.5px;margin:14px 0}
+    #page-arch th,#page-arch td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+    #page-arch th{background:var(--panel);font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+    #page-arch td.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;white-space:nowrap}
+    #page-arch td.dim{color:var(--muted)}
+    #page-arch details{border:1px solid var(--line);border-radius:6px;background:#fff;margin:16px 0}
+    #page-arch summary{cursor:pointer;padding:15px 18px;font-weight:700;font-size:17px;list-style:none;
+            display:flex;align-items:baseline;gap:12px}
+    #page-arch summary::-webkit-details-marker{display:none}
+    #page-arch summary::before{content:"▸";color:var(--muted);font-size:14px}
+    #page-arch details[open] summary::before{content:"▾"}
+    #page-arch details[open] summary{border-bottom:1px solid var(--line)}
+    #page-arch .body{padding:18px 20px 22px}
+    #page-arch .num{color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:13px}
+    #page-arch .tag{font-size:12px;font-family:ui-monospace,Menlo,monospace;padding:2px 9px;border-radius:99px;border:1px solid;margin-left:auto}
+    #page-arch .tag.train{color:var(--train);border-color:var(--train)}
+    #page-arch .tag.frozen{color:var(--frozen);border-color:var(--frozen)}
+    #page-arch .cut{overflow-x:auto;margin:10px 0 16px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px}
+    #page-arch .cut svg{display:block;margin:0 auto;min-width:880px}
+    #page-arch .one{font-size:16px;margin:6px 0 10px}
+    #page-arch .one b{color:var(--accent)}
+    #page-arch .tech{font-size:14.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);
+          border-radius:6px;padding:10px 14px;margin:0 0 12px}
+    #page-arch .tech .tl{font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+    #page-arch .params{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--muted);margin:0 0 10px}
+    #page-arch .analogy{border-left:4px solid var(--accent);background:var(--panel);
+             padding:12px 16px;margin:14px 0;font-size:15.5px;border-radius:0 4px 4px 0}
+    #page-arch .analogy b{color:var(--accent)}
+    #page-arch ul{margin:8px 0;padding-left:22px}
+    #page-arch li{margin:6px 0;font-size:15px}
+    #page-arch .legend{font-size:14px;color:var(--muted);margin:10px 0 0}
+    #page-arch .legend span{margin-right:22px}
+    #page-arch .sw{display:inline-block;width:26px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
+    #page-arch .toolbar{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:10px}
+    #page-arch button{font:inherit;font-size:14.5px;background:#fff;border:1px solid var(--line);border-radius:5px;
+           padding:7px 15px;cursor:pointer;color:var(--ink)}
+    #page-arch button:hover{border-color:var(--muted)}
+    #page-arch svg text{font-family:ui-monospace,Menlo,Consolas,monospace}
+    #page-arch svg .lbl{paint-order:stroke;stroke:var(--paper);stroke-width:5px;fill:var(--muted);font-size:11.5px}
+    #page-arch svg .lbls{paint-order:stroke;stroke:var(--paper);stroke-width:4px;fill:var(--muted);font-size:10px}
+    #page-arch svg .nt{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14.5px;font-weight:700;fill:var(--ink)}
+    #page-arch svg .ns{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;fill:var(--muted)}
+    #page-arch svg .colh{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:12.5px;font-weight:700;
+              fill:var(--muted);letter-spacing:.14em}
+    #page-arch .katex{white-space:nowrap}
+    @media print{#page-arch details{border:none}#page-arch .body{padding:6px 0}#page-arch .toolbar{display:none}}
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       PAGE 1 — results.html (original markup, verbatim;
+       only addition: the "Architecture Page" nav button in header)
+       ============================================================ -->
+  <div id="page-results">
+  <div class="page">
+    <div class="header">
+      <h1>Model Output Replay — 3D Jōmon Artifact Gaze &amp; Speech</h1>
+      <div class="header-meta">
+        <span class="tag" id="tagApi">v2.3</span>
+        <span class="tag" id="tagPhase">phase —</span>
+        <span class="tag" id="tagAgg">—</span>
+        <button id="btn_open_arch" class="btn nav-to-arch" type="button">Architecture Page →</button>
+        <div class="sub" id="status_sub">Loading results_site/manifest.json…</div>
+      </div>
+    </div>
+
+    <div id="banner"></div>
+
+    <!-- Top 4-column control bar matching index.html -->
+    <div class="controls-bar">
+      <div class="ctrl-group">
+        <label for="sel_item"><span>1. Artifact / Rollout</span><span id="lbl_art_type"></span></label>
+        <select id="sel_item"></select>
+      </div>
+      <div class="ctrl-group">
+        <label for="sel_pal"><span>2. Trajectory Palette</span><span>render mode</span></label>
+        <select id="sel_pal">
+          <option value="kiln" selected>Standard (Jade / Amber)</option>
+          <option value="spectrum">Time Ramp (Spectrum)</option>
+          <option value="patina">High Contrast (Cyan / Gold)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label for="rng_trail"><span>3. Trail Window</span><span id="lbl_trail">240 pts</span></label>
+        <input id="rng_trail" type="range" min="20" max="900" step="10" value="240" />
+      </div>
+      <div class="ctrl-group">
+        <label for="sel_speed"><span>4. Playback Speed</span></label>
+        <select id="sel_speed">
+          <option value="1.0" selected>1.0x (Normal)</option>
+          <option value="0.5">0.5x (Half Speed)</option>
+          <option value="0.25">0.25x (Quarter Speed)</option>
+          <option value="0.1">0.1x (Ultra Slow)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Main grid: POV + Controllable 3D Views on left, Transcript on right -->
+    <div class="main-grid">
+      <div class="left-col">
+        <div class="views-pair">
+          <div class="view-card">
+            <div class="view-toolbar">
+              <span class="view-title">POV View</span>
+              <button id="btn_play" class="btn btn-play" type="button">▶ Play</button>
+              <button id="btn_restart" class="btn" type="button">↺ Reset</button>
+              <button id="btn_reset_pov" class="btn" type="button">Reset Cam</button>
+              <label class="pov-chk"><input id="chk_pov" type="checkbox" checked /> POV Lock</label>
+            </div>
+            <div id="mount_pov" class="canvas-mount"></div>
+          </div>
+
+          <div class="view-card">
+            <div class="view-toolbar">
+              <span class="view-title">Controllable View</span>
+              <button id="btn_reset_ctrl" class="btn" type="button">Reset Angle</button>
+              <label class="pov-chk"><input id="chk_gt" type="checkbox" checked /> GT</label>
+              <label class="pov-chk"><input id="chk_head" type="checkbox" checked /> Head</label>
+              <label class="pov-chk"><input id="chk_ray" type="checkbox" checked /> Ray</label>
+              <label class="pov-chk"><input id="chk_ctx" type="checkbox" checked /> Ctx</label>
+              <label class="pov-chk"><input id="chk_wire" type="checkbox" /> Wire</label>
+            </div>
+            <div id="mount_ctrl" class="canvas-mount"></div>
+          </div>
+        </div>
+
+        <div class="media-card">
+          <div class="hud-row">
+            <div id="hud_utt" class="hud-utt">（無発話 / Silent）</div>
+            <div class="legend" id="legend"></div>
+          </div>
+          <div class="seek-row">
+            <span id="seekLbl">0.00 s</span>
+            <input id="seek" type="range" min="0" max="1" step="1" value="0" />
+            <span id="seekEnd">0.00 s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tx-panel">
+        <div class="tx-heading">
+          <span>Generated Commentary (Frozen Qwen2.5)</span>
+          <button id="btn_export_png" class="btn" type="button">PNG</button>
+        </div>
+        <div id="tx_list"><div class="sub">Loading utterances…</div></div>
+      </div>
+    </div>
+
+    <!-- Live frame telemetry chips -->
+    <div class="hud-chips" id="hudChips"></div>
+
+    <!-- Model Architecture Diagram (Simple & Complete views) -->
+    <div class="panel" hidden>
+      <div class="panel-head">
+        <h2>Model Architecture Diagram <span class="sub" id="dgSubtitle">— Simple Overview</span></h2>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="btn_dg_simple" class="btn active" type="button">Simple</button>
+          <button id="btn_dg_full" class="btn" type="button">Complete</button>
+        </div>
+      </div>
+
+      <div class="dg-wrap">
+        <div class="dg-col">
+          <h4>Input · 2 s Context + Cloud</h4>
+          <canvas class="dg-canvas" id="dgIn"></canvas>
+          <div class="dg-box" id="dgInstr"></div>
+        </div>
+
+        <div class="dg-mid">
+          <div id="dgSchematicBody"></div>
+          <div class="dg-links" id="dgLinks"></div>
+        </div>
+
+        <div class="dg-col">
+          <h4>Output · Time-Coloured Gaze</h4>
+          <canvas class="dg-canvas" id="dgOut"></canvas>
+          <div class="dg-box" id="dgUttsBox"></div>
+        </div>
+      </div>
+
+      <div class="dg-stages" id="dgStages" style="display:none;"></div>
+    </div>
+
+    <!-- Summary Metrics Cards -->
+    <div class="grid-4" id="cards"></div>
+
+    <!-- Per-frame Sparklines -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Rig &amp; Raycast Telemetry</h2>
+        <span class="sub">30 Hz · per-frame</span>
+      </div>
+      <div class="grid-4">
+        <div class="stat-card"><h4>Position Error (mm)</h4><canvas class="spark" id="spErr"></canvas></div>
+        <div class="stat-card"><h4>Raycast Miss Prob</h4><canvas class="spark" id="spMiss"></canvas></div>
+        <div class="stat-card"><h4>Viewing Distance (mm)</h4><canvas class="spark" id="spView"></canvas></div>
+        <div class="stat-card"><h4>Head Speed (mm/s)</h4><canvas class="spark" id="spHead"></canvas></div>
+        <div class="stat-card"><h4>Onset Probability</h4><canvas class="spark" id="spOnset"></canvas></div>
+        <div class="stat-card"><h4>Fixation Probability</h4><canvas class="spark" id="spFix"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Benchmark Table -->
+    <div class="panel" hidden>
+      <div class="panel-head">
+        <h2>Benchmark Across Artifacts</h2>
+        <span class="sub">click a row to load</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table id="benchTbl">
+          <thead>
+            <tr>
+              <th>Artifact</th>
+              <th class="num">Steps</th>
+              <th class="num">FDE 0.5 s</th>
+              <th class="num">ADE</th>
+              <th class="num">Miss</th>
+              <th class="num">Travel×</th>
+              <th class="num">Path×</th>
+              <th class="num">Min View</th>
+              <th class="num">Emits</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Loss Breakdown -->
+    <div class="panel" hidden>
+      <div class="panel-head">
+        <h2>Loss Components</h2>
+        <span class="sub">training scale · text_weight = 0</span>
+      </div>
+      <table id="lossTbl">
+        <thead>
+          <tr><th>Term</th><th class="num">Value</th><th>Term</th><th class="num">Value</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  </div><!-- /#page-results -->
+
+  <!-- ============================================================
+       PAGE 2 — model_architecture.html (original markup, verbatim;
+       only additions: "Back to Replay" buttons in the toolbars)
+       ============================================================ -->
+  <div id="page-arch" hidden>
+  <div class="wrap">
+
+  <h1>Surface-Grounded Flow-Matching JEPA &amp; Training Stages (v2.3 / v5)</h1>
+  <p class="sub">Updated architecture and multi-phase curriculum reference for <code>dynamic-3d-jomon-model</code>:
+  foveated surface cloud (<code>12,288</code> global FPS + <code>4,096</code> foveal = <code>16,384</code> pts) pooled into
+  <code>576</code> tokens (<code>384</code> global + <code>192</code> foveal) with train-only token dropout (<code>0.2</code>),
+  GRU-free context encoding, JEPA + VICReg latent prediction, <b>9-D trajectory rectified flow</b>
+  <code>[eye_dir ‖ head_fwd ‖ head_pos]</code> with transversality-gated mesh raycasting, and
+  rising-edge onset-triggered commentary via frozen <code>Qwen2.5-1.5B-Instruct</code>.</p>
+
+  <div class="toolbar">
+    <button type="button" class="nav-to-results">← Back to Replay</button>
+    <button onclick="document.querySelectorAll('details').forEach(d=>d.open=true)">Expand all</button>
+    <button onclick="document.querySelectorAll('details').forEach(d=>d.open=false)">Collapse all</button>
+  </div>
+
+  <h2>1. Pipeline at a glance</h2>
+  <div class="cut" id="mainDiagram"></div>
+  <p class="legend">
+    <span><span class="sw" style="border-color:var(--train)"></span>trainable</span>
+    <span><span class="sw" style="border-color:var(--frozen);border-top-style:dashed"></span>frozen / training-only</span>
+    <span><span class="sw" style="border-color:#b9b2a6"></span>data or output</span>
+    <span>foveated cloud = 12,288 global + 4,096 foveal (16,384 pts) · 576 pooled tokens · 30 Hz onset emission</span>
+  </p>
+
+  <h2>2. Training stages &amp; curriculum (Phases A → B → C1–C6)</h2>
+  <p>Training progresses across <b>Phase A</b> (surface-grounded trajectory &amp; JEPA backbone),
+  <b>Phase B</b> (utterance-window resampler, adapter, and onset head alignment), and
+  <b>Phase C (Stages 1–6)</b> (joint trajectory + commentary curriculum with expanding horizon windows,
+  decreasing stride, and stage-scaled text weights).</p>
+
+  <table>
+    <tr>
+      <th>Phase / Stage</th>
+      <th>Trainable modules</th>
+      <th>Frozen / locked modules</th>
+      <th>Window / stride / detach</th>
+      <th>Learning rates &amp; epochs</th>
+      <th>Key objective / gate focus</th>
+    </tr>
+    <tr>
+      <td class="m">Phase A</td>
+      <td><code>backbone</code> (<code>surface_enc</code>, <code>context_encoder</code>, predictor, <code>traj_flow</code>, <code>aux_head</code>, <code>speech_align_head</code>, <code>fovea_head</code>)</td>
+      <td><code>target_encoder</code> (EMA $\tau=0.996$), <code>text_head.lm</code>, <code>text_head.resampler</code>, <code>text_flow</code></td>
+      <td class="m">horizons 2,3,5,8 s · stride 1.0 s · detach_every 2 · origin_teacher_prob $1\to 0$</td>
+      <td class="m">traj/onset lr 3e-4 (default) · 16 ep</td>
+      <td>Trajectory flow + raycast miss penalty + head kinematics + JEPA/VICReg + foveation</td>
+    </tr>
+    <tr>
+      <td class="m">Phase B</td>
+      <td><code>text_head.resampler</code>, <code>pre_adapter</code>, <code>backbone.desc_proj</code>, <code>backbone.aux_head.onset_head</code></td>
+      <td><code>backbone</code> (eval-locked except <code>desc_proj</code> &amp; <code>onset_head</code>), <code>target_encoder</code>, <code>text_head.lm</code></td>
+      <td class="m">utterance windows (pre 3–8 s, post 0.5–2 s) · onset-anchored jitter 0/5/10f</td>
+      <td class="m">text 5e-5 · onset 1e-4 · adapter/desc/traj 3e-5 · 10 ep</td>
+      <td>Masked CE on sanitised JA utterances + prefix diversity + onset F1 / precision / recall</td>
+    </tr>
+    <tr>
+      <td class="m">Phase C · S1</td>
+      <td><code>backbone</code> + <code>resampler</code> + <code>pre_adapter</code> + <code>desc_proj</code> + <code>onset_head</code> (+ <code>text_flow</code>/<code>slot_emb</code> if enabled)</td>
+      <td><code>target_encoder</code> (EMA $\tau=0.996$), <code>text_head.lm</code> (frozen bf16, no LoRA)</td>
+      <td class="m">win 5.0 s · stride 2.0 s · detach 2 · horizons {2.0, 3.5, 5.0} s</td>
+      <td class="m">traj/desc 1e-5 · text/adapter 3e-5 · onset 1e-4 · 4 ep · text_w 0.3, speech_w 0.2</td>
+      <td>Joint short-horizon rollout + commentary alignment without FDE regression</td>
+    </tr>
+    <tr>
+      <td class="m">Phase C · S2</td>
+      <td>Same as Phase C</td>
+      <td><code>target_encoder</code>, <code>text_head.lm</code></td>
+      <td class="m">win 10.0 s · stride 4.0 s · detach 2 · horizons {4.0, 7.0, 10.0} s</td>
+      <td class="m">traj/desc 1e-5 · text/adapter 3e-5 · onset 1e-4 · 4 ep · text_w 0.6, speech_w 0.2</td>
+      <td>Medium-horizon closed-loop stability + higher commentary weight</td>
+    </tr>
+    <tr>
+      <td class="m">Phase C · S3</td>
+      <td>Same as Phase C</td>
+      <td><code>target_encoder</code>, <code>text_head.lm</code></td>
+      <td class="m">win 20.0 s · stride 8.0 s · detach 4 · horizons {8.0, 14.0, 20.0} s</td>
+      <td class="m">traj/desc 5e-6 · text/adapter 2e-5 · onset 5e-5 · 4 ep · text_w 1.0, speech_w 0.2</td>
+      <td>Full text loss weight (1.0) + longer rollout windows</td>
+    </tr>
+    <tr>
+      <td class="m">Phase C · S4</td>
+      <td>Same as Phase C</td>
+      <td><code>target_encoder</code>, <code>text_head.lm</code></td>
+      <td class="m">win 30.0 s · stride 6.0 s · detach 4 · horizons {12.0, 21.0, 30.0} s</td>
+      <td class="m">traj/desc 5e-6 · text/adapter 2e-5 · onset 5e-5 · 3 ep · text_w 1.0, speech_w 0.2</td>
+      <td>30 s multi-utterance horizon consistency</td>
+    </tr>
+    <tr>
+      <td class="m">Phase C · S5</td>
+      <td>Same as Phase C</td>
+      <td><code>target_encoder</code>, <code>text_head.lm</code></td>
+      <td class="m">win 45.0 s · stride 3.0 s · detach 8 · horizons {18.0, 31.5, 45.0} s</td>
+      <td class="m">traj/desc 2e-5 · text/adapter 4e-5 · onset 1.5e-4 · 3 ep · text_w 1.0, speech_w 0.2</td>
+      <td>Dense stride (3.0 s) &amp; extended BPTT unroll (detach=8)</td>
+    </tr>
+    <tr>
+      <td class="m">Phase C · S6</td>
+      <td>Same as Phase C</td>
+      <td><code>target_encoder</code>, <code>text_head.lm</code></td>
+      <td class="m">win 50.0 s · stride 1.0 s · detach 8 · horizons {20.0, 35.0, 50.0} s</td>
+      <td class="m">traj/desc 1e-5 · text/adapter 3e-5 · onset 1e-4 · 2 ep · text_w 1.0, speech_w 0.2</td>
+      <td>Fine-grained 1.0 s stride up to 50.0 s rollouts</td>
+    </tr>
+  </table>
+
+  <h2>3. Input data contract (updated v2.3)</h2>
+
+  <h3>3.0 Provenance: from 90 Hz headset streams to model tensors</h3>
+  <table>
+    <tr><th>Stage</th><th>Operation</th><th>Constant / gate</th><th>Why it matters</th></tr>
+    <tr><td>Capture</td><td>HoloLens 2 gaze, eye-origin and head streams in pottery-local frame</td><td class="m">90 Hz, 31 cols</td><td class="dim">Raw material for every channel below.</td></tr>
+    <tr><td>Chronology</td><td>Schema + NaN gate, stable <code>mergesort</code>, duplicate removal</td><td class="m">—</td><td class="dim">Out-of-order rows would corrupt derivatives.</td></tr>
+    <tr><td>Dropout gate</td><td>Tracking gaps flagged <code>is_dropout</code>; smoothing never bridges them</td><td class="m">&Delta;t &gt; 0.10 s</td><td class="dim">Prevents invented saccades across blind spots.</td></tr>
+    <tr><td>Denoise</td><td>Savitzky–Golay per contiguous non-dropout segment</td><td class="m">win 5, poly 2</td><td class="dim">Keeps curvature (saccade shape) while killing jitter.</td></tr>
+    <tr><td>Resample + kinematics</td><td>30 Hz grid; v, a, &omega; by finite differences</td><td class="m">30 Hz</td><td class="dim">Matches context/horizon window arithmetic.</td></tr>
+    <tr><td>Fixation (I-VT)</td><td>$\text{is\_fixation} = \neg\text{dropout} \land \omega &lt; \text{thresh}$</td><td class="m">&omega; &lt; 30 &deg;/s</td><td class="dim">Supervises the fixation head.</td></tr>
+    <tr><td>Surface projection</td><td>Eye ray &cap; artifact mesh; closest-surface fallback</td><td class="m">residual &le; 5.0 mm</td><td class="dim">Ground-truth gaze lives on the mesh.</td></tr>
+    <tr><td>Canonical frame</td><td>$p_{\text{norm}} = \frac{p_{\text{mm}} - c_{\text{bbox}}}{R}$ per artifact</td><td class="dim">Scale-invariant across vessels; inverse uses <code>&middot;R + c</code>.</td></tr>
+    <tr><td>Speech</td><td><code>kotoba-whisper-v2.0-faster</code> (ja) + Silero VAD &rarr; <code>e5-large</code> vectors, disk-cached</td><td class="m">1024-D, L2-norm</td><td class="dim">Conditioning at train; zeroed in unconditioned rollout.</td></tr>
+    <tr><td>Windows</td><td>Sliding ctx/horizon; skips windows &gt;25% dropout or &gt;10% ray-miss</td><td class="m">30 Hz windows</td><td class="dim">Supports variable horizons &amp; context lengths per batch.</td></tr>
+  </table>
+
+  <h3>3.1 <code>ctx_x</code> [B, L, 1053] — context window channels</h3>
+  <table>
+    <tr><th>Slice</th><th>Channel</th><th>Raw source</th><th>Space / unit</th><th>Role</th></tr>
+    <tr><td class="m">0:3</td><td><b>gaze pos_norm</b></td><td class="dim">proj_x/y/z</td><td>canonical</td><td>Surface gaze position in vessel-normalized frame.</td></tr>
+    <tr><td class="m">3:6</td><td>surface normal</td><td class="dim">surf_nx/ny/nz</td><td>unit vector</td><td>Local surface orientation at hit point.</td></tr>
+    <tr><td class="m">6:9</td><td>vel_norm</td><td class="dim">$\frac{d(\text{pos}_{\text{norm}})}{dt}$</td><td>canonical / s</td><td>Surface gaze velocity.</td></tr>
+    <tr><td class="m">9:12</td><td>acc_norm</td><td class="dim">$\frac{d(\text{vel}_{\text{norm}})}{dt}$</td><td>canonical / s&sup2;</td><td>Surface gaze acceleration.</td></tr>
+    <tr><td class="m">12:15</td><td><b>eye_orig_norm</b></td><td class="dim">localEyeOrigin*</td><td>canonical</td><td>Eye origin relative to vessel center/radius.</td></tr>
+    <tr><td class="m">15:18</td><td><b>eye_dir</b></td><td class="dim">localEyeDir*</td><td>unit vector</td><td>Gaze ray direction.</td></tr>
+    <tr><td class="m">18:21</td><td><b>head_pos_norm</b></td><td class="dim">localHead*</td><td>canonical</td><td>Head position relative to vessel.</td></tr>
+    <tr><td class="m">21:24</td><td><b>head_fwd</b></td><td class="dim">localHeadForward*</td><td>unit vector</td><td>Head forward orientation.</td></tr>
+    <tr><td class="m">24:25</td><td>ang_vel_norm</td><td class="dim">&omega; / 180 &deg;/s</td><td>normalized</td><td>Angular velocity magnitude.</td></tr>
+    <tr><td class="m">25:26</td><td>incidence_rad</td><td class="dim">$\arccos(\mathbf{d}_{\text{ray}} \cdot \mathbf{n})$</td><td>radians</td><td>Ray-to-surface incidence angle.</td></tr>
+    <tr><td class="m">26:27</td><td>is_fixation</td><td class="dim">I-VT flag</td><td>{0,1}</td><td>Fixation indicator.</td></tr>
+    <tr><td class="m">27:1051</td><td><b>e5 utterance embedding</b></td><td class="dim">multilingual-e5-large</td><td>1024-D</td><td>Active speech embedding (zeros when silent/dropped).</td></tr>
+    <tr><td class="m">1051:1052</td><td>speaking_mask</td><td class="dim">utterance interval</td><td>{0,1}</td><td>Active speech flag.</td></tr>
+    <tr><td class="m">1052:1053</td><td>time_since_onset</td><td class="dim">$\frac{t - t_{\text{start}}}{t_{\text{end}} - t_{\text{start}}}$</td><td>[0,1]</td><td>Normalized utterance progress.</td></tr>
+  </table>
+
+  <h3>3.2 Foveated &amp; sampled geometry tensors</h3>
+  <table>
+    <tr><th>Tensor</th><th>Shape</th><th>Construction</th><th>Role</th></tr>
+    <tr><td class="m">cloud_feats</td><td class="m">[B,16384,10]</td><td><code>12,288</code> global FPS + <code>4,096</code> foveal (adaptive radius up to 60 mm); channels <code>pos&Vert;normal&Vert;rgb&Vert;is_foveal</code></td><td>Combines global vessel structure with high-detail foveal gaze neighborhood.</td></tr>
+    <tr><td class="m">log_gaze_bias</td><td class="m">[B,16384]</td><td>$b_i = \log\!\left(\sum_t \exp\!\left(-\frac{\|q_i - p_t\|^2}{2\sigma^2}\right)\exp\!\left(-\frac{t_0 - t}{\tau}\right) + 10^{-6}\right)$, $\sigma=8.0\text{ mm}$, $\tau=1.0\text{ s}$</td><td>Spatial-temporal gaze dwell bias over the 16,384-point cloud.</td></tr>
+    <tr><td class="m">global_anchor_idx</td><td class="m">[B,384]</td><td>Stride anchors over 12,288 global FPS points for Voronoi pooling into 384 global tokens</td><td>Global surface token set.</td></tr>
+    <tr><td class="m">mesh_points_norm / mesh_normals</td><td class="m">[B,16384,3]</td><td>16,384-point raycast proxy (strided inside <code>raycast_to_mesh</code> with transversality gate)</td><td>Differentiable surface ray-marching geometry.</td></tr>
+  </table>
+
+  <h2>4. Module cut-outs</h2>
+  <div id="modules"></div>
+
+  <h2>5. Training objective</h2>
+  <table>
+    <tr><th>Term</th><th>Definition</th><th>Weight (A/C default)</th></tr>
+    <tr><td class="m">pos</td><td>$\|\hat{p}_{\text{hit}} - p_{\text{norm}}\|_2 + \text{SmoothL1}_{\beta=0.02}(\hat{p}_{\text{hit}}, p_{\text{norm}})$</td><td class="m">2.0</td></tr>
+    <tr><td class="m">ang</td><td>$0.3\,\arccos(\hat{\mathbf{d}}_{\text{eye}}\cdot\mathbf{d}_{\text{eye}}) + 0.7\,\arccos(\hat{\mathbf{f}}_{\text{head}}\cdot\mathbf{f}_{\text{head}})$</td><td class="m">3.0</td></tr>
+    <tr><td class="m">head_pos / head_vel</td><td>$\text{SmoothL1}_{\beta=0.02}$ on head position and finite-difference head velocity</td><td class="m">1.5 / 2.0</td></tr>
+    <tr><td class="m">view / radial / shell / hug</td><td>View-distance, radial, shell bounds $[0.90, 1.15]$, and anti-hug $\text{ReLU}(150\text{mm}/R - d_{\text{view}})$</td><td class="m">2.0 / 1.0 / 2.0 / 2.0</td></tr>
+    <tr><td class="m">speed / head_disp / head_speed</td><td>Gaze step-speed, net head displacement, and head-speed consistency terms</td><td class="m">2.0 / 2.0 / 1.0</td></tr>
+    <tr><td class="m">miss</td><td>$\text{ReLU}(d_{\min} - R_{\text{HIT}})$ with $R_{\text{HIT}} = 0.06$</td><td class="m">2.0</td></tr>
+    <tr><td class="m">fix / onset</td><td>BCE on fixation logits (0.5) and pos-weighted BCE on onset logits (0.3, pos_weight=8.0)</td><td class="m">0.5 / 0.3</td></tr>
+    <tr><td class="m">traj_flow / text_flow</td><td>Rectified-flow velocity MSE on trajectory and optional token-embedding flow</td><td class="m">5.0 / 0.0 (opt)</td></tr>
+    <tr><td class="m">text / speech</td><td>Masked CE through frozen Qwen2.5-1.5B + cosine alignment on active e5 speech</td><td class="m">C-stage scaled / 0.2</td></tr>
+    <tr><td class="m">jepa</td><td>VICReg + SmoothL1 between predicted latents $\hat{Z}$ and EMA target latents $Z_{\text{tgt}}$</td><td class="m">0.3</td></tr>
+  </table>
+
+  <div class="toolbar">
+    <button type="button" class="nav-to-results">← Back to Replay</button>
+  </div>
+
+  </div>
+  </div><!-- /#page-arch -->
+
+  <!-- ============================================================
+       PAGE 1 scripts — three.js + results viewer (verbatim)
+       ============================================================ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const SITE_BASE = "results_site";
+      function resolveAsset(relPath) {
+        if (!relPath) return "";
+        if (/^(https?:|data:|\/)/i.test(relPath)) return relPath;
+        return `${SITE_BASE}/${relPath.replace(/^\.?\//, "")}`;
+      }
+
+      const $ = id => document.getElementById(id);
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      const SCHEMES = {
+        kiln:     { pred: 0x2ecc71, gt: 0xf59e0b, head: 0xa78bfa, ray: 0x4cc9f0, mark: 0xffd166 },
+        spectrum: { pred: 0xffffff, gt: 0xf59e0b, head: 0xa78bfa, ray: 0x4cc9f0, mark: 0xffd166 },
+        patina:   { pred: 0x4cc9f0, gt: 0xffd166, head: 0xe63946, ray: 0x2ecc71, mark: 0xffffff },
+      };
+
+      const S = {
+        pal: "kiln",
+        trail: 240,
+        speed: 1.0,
+        povLock: true,
+        gt: true,
+        head: true,
+        ray: true,
+        ctx: true,
+        wire: false,
+      };
+
+      const meshCache = new Map();
+      let manifest = null;
+      let entries = [];
+      let currentItem = null;
+      let currentMesh = null;
+      let curIdx = 0;
+      let isPlaying = false;
+      let lastWall = performance.now();
+      let lastPaintedIdx = -1;
+      let dgMode = "simple"; // "simple" | "full"
+
+      let povView = null;
+      let ctrlView = null;
+
+      function srgbToLinear(c) {
+        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      }
+
+      function parseVertexColor(str) {
+        const s = String(str).trim();
+        let r = 0.65, g = 0.52, b = 0.38;
+        if (s.startsWith("#") && s.length === 7) {
+          r = parseInt(s.slice(1, 3), 16) / 255;
+          g = parseInt(s.slice(3, 5), 16) / 255;
+          b = parseInt(s.slice(5, 7), 16) / 255;
+        } else {
+          const m = s.match(/rgba?\(([^)]+)\)/i);
+          if (m) {
+            const p = m[1].split(",").map(Number);
+            r = p[0] / 255; g = p[1] / 255; b = p[2] / 255;
+          }
+        }
+        return [srgbToLinear(r), srgbToLinear(g), srgbToLinear(b)];
+      }
+
+      function rampColor(t) {
+        const stops = [[1.0, 0.35, 0.12], [0.96, 0.80, 0.08], [0.18, 0.80, 0.44], [0.30, 0.79, 0.94]];
+        const x = clamp(t, 0, 1) * (stops.length - 1);
+        const i = Math.floor(x), f = x - i;
+        const a = stops[i], b = stops[Math.min(stops.length - 1, i + 1)];
+        return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)];
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+
+      function clearSceneGroup(group) {
+        while (group.children.length > 0) {
+          const obj = group.children[0];
+          group.remove(obj);
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+            else {
+              if (obj.material.map) obj.material.map.dispose();
+              obj.material.dispose();
+            }
+          }
+        }
+      }
+
+      function createViewController(mountEl, isPovView) {
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x161920);
+        scene.up.set(0, 0, 1);
+
+        let curW = Math.max(mountEl.clientWidth || 440, 220);
+        let curH = Math.max(mountEl.clientHeight || 340, 180);
+        const camera = new THREE.PerspectiveCamera(42, curW / curH, 0.5, 12000);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: !isPovView });
+        renderer.setSize(curW, curH);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        mountEl.innerHTML = "";
+        mountEl.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+        const keyLight = new THREE.DirectionalLight(0xfff4e6, 0.85);
+        keyLight.position.set(400, -500, 600);
+        scene.add(keyLight);
+        const fillLight = new THREE.DirectionalLight(0xd0e8ff, 0.45);
+        fillLight.position.set(-450, 450, -250);
+        scene.add(fillLight);
+
+        const meshGroup = new THREE.Group();
+        scene.add(meshGroup);
+
+        function makeLine(hex) {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3), 3));
+          g.setDrawRange(0, 0);
+          const m = new THREE.LineBasicMaterial({ color: hex });
+          const l = new THREE.Line(g, m);
+          l.frustumCulled = false;
+          scene.add(l);
+          return { g, m, l };
+        }
+
+        const linePred = makeLine(SCHEMES.kiln.pred);
+        const lineGt = makeLine(SCHEMES.kiln.gt);
+        const lineHead = makeLine(SCHEMES.kiln.head);
+        const lineCtx = makeLine(0x6b7280);
+        const lineRay = makeLine(SCHEMES.kiln.ray);
+
+        const gazeSphere = new THREE.Mesh(
+          new THREE.SphereGeometry(4, 18, 18),
+          new THREE.MeshBasicMaterial({ color: SCHEMES.kiln.mark })
+        );
+        scene.add(gazeSphere);
+
+        let meshObj = null;
+        let R = 180;
+        let N = 0;
+        let pred = [], gt = [], head = [], eye = [], ctx = [];
+
+        let theta = -0.85, phi = 1.05, radius = 480;
+        let targetTheta = theta, targetPhi = phi, targetRadius = radius;
+        let isDragging = false, prevX = 0, prevY = 0;
+
+        function updateOrbitCamera() {
+          const sinP = Math.sin(phi);
+          camera.position.set(
+            radius * sinP * Math.cos(theta),
+            radius * sinP * Math.sin(theta),
+            radius * Math.cos(phi)
+          );
+          camera.up.set(0, 0, 1);
+          camera.lookAt(0, 0, 0);
+        }
+
+        function syncOrbitFromCamera() {
+          const len = Math.max(camera.position.length(), 1e-4);
+          radius = targetRadius = len;
+          phi = targetPhi = Math.acos(clamp(camera.position.z / len, -1, 1));
+          theta = targetTheta = Math.atan2(camera.position.y, camera.position.x);
+        }
+
+        function updatePovCamera(idx) {
+          if (!N) return;
+          const k = clamp(idx, 0, N - 1);
+          const e = (eye && eye.length) ? eye[k] : ((head && head.length) ? head[k] : [0, -R * 2.4, R * 0.9]);
+          const g = pred[k] || [0, 0, 0];
+          let vx = g[0] - e[0], vy = g[1] - e[1], vz = g[2] - e[2];
+          const d = Math.hypot(vx, vy, vz) || 1;
+          const dist = R * 2.45;
+          camera.position.set(-(vx / d) * dist, -(vy / d) * dist, -(vz / d) * dist);
+          camera.up.set(0, 0, 1);
+          camera.lookAt(0, 0, 0);
+        }
+
+        const dom = renderer.domElement;
+        dom.addEventListener("pointerdown", ev => {
+          isDragging = true;
+          prevX = ev.clientX;
+          prevY = ev.clientY;
+          dom.style.cursor = "grabbing";
+          if (isPovView && S.povLock) {
+            S.povLock = false;
+            $("chk_pov").checked = false;
+            syncOrbitFromCamera();
+          }
+        });
+        window.addEventListener("pointerup", () => {
+          isDragging = false;
+          dom.style.cursor = "grab";
+        });
+        dom.addEventListener("pointermove", ev => {
+          if (!isDragging) return;
+          if (isPovView && S.povLock) return;
+          targetTheta -= (ev.clientX - prevX) * 0.008;
+          targetPhi = clamp(targetPhi - (ev.clientY - prevY) * 0.008, 0.06, Math.PI - 0.06);
+          prevX = ev.clientX;
+          prevY = ev.clientY;
+        });
+        dom.addEventListener("wheel", ev => {
+          ev.preventDefault();
+          if (isPovView && S.povLock) {
+            S.povLock = false;
+            $("chk_pov").checked = false;
+            syncOrbitFromCamera();
+          }
+          targetRadius = clamp(targetRadius * (1 + ev.deltaY * 0.0012), R * 0.5, R * 8.0);
+        }, { passive: false });
+
+        function resize() {
+          const w = Math.max(mountEl.clientWidth || curW, 180);
+          const h = Math.max(mountEl.clientHeight || curH, 160);
+          if (w !== curW || h !== curH) {
+            curW = w; curH = h;
+            camera.aspect = curW / curH;
+            camera.updateProjectionMatrix();
+            renderer.setSize(curW, curH);
+          }
+        }
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(mountEl);
+        window.addEventListener("resize", resize);
+
+        function fillBuffer(lineObj, pts) {
+          const len = pts ? pts.length : 0;
+          const arr = new Float32Array(Math.max(len, 1) * 3);
+          for (let i = 0; i < len; i++) {
+            arr[i * 3] = pts[i][0];
+            arr[i * 3 + 1] = pts[i][1];
+            arr[i * 3 + 2] = pts[i][2];
+          }
+          lineObj.g.setAttribute("position", new THREE.BufferAttribute(arr, 3));
+          lineObj.g.setDrawRange(0, 0);
+          lineObj.g.computeBoundingSphere();
+        }
+
+        return {
+          renderer,
+          build(mesh, item) {
+            clearSceneGroup(meshGroup);
+            meshObj = null;
+
+            R = Math.max(Number(mesh.meshRadius) || 180, 1);
+            keyLight.position.set(R * 2.2, -R * 2.4, R * 2.8);
+            fillLight.position.set(-R * 2.2, R * 2.2, -R * 1.4);
+
+            const geom = new THREE.BufferGeometry();
+            if (mesh.unrolledPos && mesh.unrolledUv && mesh.texPngB64 &&
+                mesh.unrolledPos.length === mesh.unrolledUv.length) {
+              const P = new Float32Array(mesh.unrolledPos.length * 3);
+              const U = new Float32Array(mesh.unrolledUv.length * 2);
+              for (let i = 0; i < mesh.unrolledPos.length; i++) {
+                P[i * 3] = mesh.unrolledPos[i][0];
+                P[i * 3 + 1] = mesh.unrolledPos[i][1];
+                P[i * 3 + 2] = mesh.unrolledPos[i][2];
+                U[i * 2] = mesh.unrolledUv[i][0];
+                U[i * 2 + 1] = mesh.unrolledUv[i][1];
+              }
+              geom.setAttribute("position", new THREE.BufferAttribute(P, 3));
+              geom.setAttribute("uv", new THREE.BufferAttribute(U, 2));
+              geom.computeVertexNormals();
+              const tex = new THREE.TextureLoader().load("data:image/png;base64," + mesh.texPngB64);
+              tex.encoding = THREE.sRGBEncoding;
+              tex.flipY = true;
+              meshObj = new THREE.Mesh(geom, new THREE.MeshLambertMaterial({
+                map: tex, side: THREE.DoubleSide
+              }));
+            } else if (mesh.verts && mesh.faces && mesh.verts.length && mesh.faces.length) {
+              const P = new Float32Array(mesh.verts.length * 3);
+              const I = new Uint32Array(mesh.faces.length * 3);
+              for (let i = 0; i < mesh.verts.length; i++) {
+                P[i * 3] = mesh.verts[i][0];
+                P[i * 3 + 1] = mesh.verts[i][1];
+                P[i * 3 + 2] = mesh.verts[i][2];
+              }
+              for (let i = 0; i < mesh.faces.length; i++) {
+                I[i * 3] = mesh.faces[i][0];
+                I[i * 3 + 1] = mesh.faces[i][1];
+                I[i * 3 + 2] = mesh.faces[i][2];
+              }
+              geom.setAttribute("position", new THREE.BufferAttribute(P, 3));
+              geom.setIndex(new THREE.BufferAttribute(I, 1));
+              geom.computeVertexNormals();
+
+              let mat;
+              if (mesh.vertex_colors && mesh.vertex_colors.length === mesh.verts.length) {
+                const C = new Float32Array(mesh.verts.length * 3);
+                for (let i = 0; i < mesh.verts.length; i++) {
+                  const c = parseVertexColor(mesh.vertex_colors[i]);
+                  C[i * 3] = c[0]; C[i * 3 + 1] = c[1]; C[i * 3 + 2] = c[2];
+                }
+                geom.setAttribute("color", new THREE.BufferAttribute(C, 3));
+                mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+              } else {
+                mat = new THREE.MeshLambertMaterial({ color: 0xb08968, side: THREE.DoubleSide });
+              }
+              meshObj = new THREE.Mesh(geom, mat);
+            } else if (mesh.surf && mesh.surf.length) {
+              const P = new Float32Array(mesh.surf.length * 3);
+              for (let i = 0; i < mesh.surf.length; i++) {
+                P[i * 3] = mesh.surf[i][0];
+                P[i * 3 + 1] = mesh.surf[i][1];
+                P[i * 3 + 2] = mesh.surf[i][2];
+              }
+              geom.setAttribute("position", new THREE.BufferAttribute(P, 3));
+              meshObj = new THREE.Points(geom, new THREE.PointsMaterial({
+                color: 0xc98b5e, size: Math.max(R * 0.02, 1.5)
+              }));
+            }
+            if (meshObj) meshGroup.add(meshObj);
+
+            pred = item.pred || [];
+            gt = item.gt || [];
+            head = item.head || [];
+            eye = (item.eye && item.eye.length) ? item.eye : head;
+            ctx = item.ctx || [];
+            N = pred.length;
+
+            fillBuffer(linePred, pred);
+            fillBuffer(lineGt, gt);
+            fillBuffer(lineHead, head);
+            fillBuffer(lineCtx, ctx);
+            lineCtx.g.setDrawRange(0, ctx.length);
+
+            if (S.pal === "spectrum" && N > 0) {
+              const C = new Float32Array(N * 3);
+              for (let i = 0; i < N; i++) {
+                const c = rampColor(i / Math.max(1, N - 1));
+                C[i * 3] = c[0]; C[i * 3 + 1] = c[1]; C[i * 3 + 2] = c[2];
+              }
+              linePred.g.setAttribute("color", new THREE.BufferAttribute(C, 3));
+              linePred.m.vertexColors = true;
+              linePred.m.color.setHex(0xffffff);
+            } else {
+              linePred.m.vertexColors = false;
+              linePred.m.color.setHex(SCHEMES[S.pal].pred);
+            }
+            linePred.m.needsUpdate = true;
+
+            gazeSphere.geometry.dispose();
+            gazeSphere.geometry = new THREE.SphereGeometry(Math.max(R * 0.028, 2.0), 18, 18);
+
+            targetRadius = radius = R * 2.55;
+            targetTheta = theta = -0.85;
+            targetPhi = phi = 1.05;
+            if (isPovView && S.povLock) updatePovCamera(0);
+            else updateOrbitCamera();
+          },
+
+          setFrame(idx) {
+            if (!N) return;
+            const k = clamp(idx, 0, N - 1);
+            const win = Math.round(S.trail);
+            const start = Math.max(0, k - win + 1);
+            linePred.g.setDrawRange(start, k - start + 1);
+            lineGt.g.setDrawRange(start, Math.max(0, Math.min(gt.length, k + 1) - start));
+            lineHead.g.setDrawRange(start, Math.max(0, Math.min(head.length, k + 1) - start));
+            lineCtx.g.setDrawRange(0, ctx.length);
+
+            const p = pred[k] || [0, 0, 0];
+            const e = (eye && eye[k]) || p;
+            let vx = p[0] - e[0], vy = p[1] - e[1], vz = p[2] - e[2];
+            const d = Math.hypot(vx, vy, vz) || 1;
+            const ux = vx / d, uy = vy / d, uz = vz / d;
+            const lift = Math.max(R * 0.015, 1.0);
+            gazeSphere.position.set(p[0] + ux * lift, p[1] + uy * lift, p[2] + uz * lift);
+
+            const rl = Math.max(R * 0.85, 45);
+            const arr = lineRay.g.attributes.position.array;
+            if (arr.length < 6) {
+              lineRay.g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
+            }
+            const buf = lineRay.g.attributes.position.array;
+            buf[0] = p[0] - ux * rl; buf[1] = p[1] - uy * rl; buf[2] = p[2] - uz * rl;
+            buf[3] = gazeSphere.position.x; buf[4] = gazeSphere.position.y; buf[5] = gazeSphere.position.z;
+            lineRay.g.attributes.position.needsUpdate = true;
+            lineRay.g.setDrawRange(0, 2);
+
+            if (isPovView && S.povLock) updatePovCamera(k);
+          },
+
+          applyOptions() {
+            const sc = SCHEMES[S.pal];
+            if (!linePred.m.vertexColors) linePred.m.color.setHex(sc.pred);
+            lineGt.m.color.setHex(sc.gt);
+            lineHead.m.color.setHex(sc.head);
+            lineRay.m.color.setHex(sc.ray);
+            gazeSphere.material.color.setHex(sc.mark);
+
+            lineGt.l.visible = S.gt && gt.length > 0;
+            lineHead.l.visible = S.head && head.length > 0;
+            lineRay.l.visible = S.ray;
+            lineCtx.l.visible = S.ctx && ctx.length > 0;
+            if (meshObj && meshObj.material && "wireframe" in meshObj.material) {
+              meshObj.material.wireframe = S.wire;
+              meshObj.material.needsUpdate = true;
+            }
+          },
+
+          resetCamera(idx) {
+            targetRadius = R * 2.55;
+            targetTheta = -0.85;
+            targetPhi = 1.05;
+            if (isPovView) {
+              S.povLock = true;
+              $("chk_pov").checked = true;
+              updatePovCamera(idx);
+            }
+          },
+
+          render() {
+            resize();
+            if (!(isPovView && S.povLock)) {
+              theta = lerp(theta, targetTheta, 0.16);
+              phi = lerp(phi, targetPhi, 0.16);
+              radius = lerp(radius, targetRadius, 0.16);
+              updateOrbitCamera();
+            }
+            renderer.render(scene, camera);
+          }
+        };
+      }
+
+      function drawSpark(cv, arr, cur, colour, opts) {
+        opts = opts || {};
+        const w = cv.clientWidth || 280, h = cv.clientHeight || 54;
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        const c = cv.getContext("2d");
+        c.clearRect(0, 0, w, h);
+        if (!arr || !arr.length) return;
+        let mx = opts.max != null ? opts.max : Math.max.apply(null, arr);
+        if (opts.band != null) mx = Math.max(mx, opts.band);
+        mx = (mx || 1) * 1.1;
+        const n = arr.length;
+
+        c.strokeStyle = "#262c3a";
+        c.lineWidth = 1;
+        for (let i = 1; i < 4; i++) {
+          const y = h * i / 4;
+          c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
+        }
+        if (opts.band != null) {
+          const y = h - (opts.band / mx) * h;
+          c.strokeStyle = opts.bandColour || "#e63946";
+          c.setLineDash([4, 4]);
+          c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
+          c.setLineDash([]);
+        }
+        c.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = i / Math.max(1, n - 1) * w;
+          const y = h - (clamp(arr[i], 0, mx) / mx) * h;
+          i ? c.lineTo(x, y) : c.moveTo(x, y);
+        }
+        c.strokeStyle = colour;
+        c.lineWidth = 1.6;
+        c.stroke();
+
+        const x = clamp(cur, 0, n - 1) / Math.max(1, n - 1) * w;
+        c.strokeStyle = "#ffd166";
+        c.lineWidth = 1.4;
+        c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke();
+      }
+
+      function fmt(v, d) {
+        return (v == null || !isFinite(v)) ? "—" : Number(v).toFixed(d == null ? 2 : d);
+      }
+      function cls(v, thr, inv) {
+        if (v == null || !isFinite(v)) return "";
+        return (inv ? v > thr : v < thr) ? "ok" : "bad";
+      }
+
+      function renderLegend() {
+        const sc = SCHEMES[S.pal];
+        const hx = n => "#" + n.toString(16).padStart(6, "0");
+        $("legend").innerHTML = [
+          `<span><i style="background:${S.pal === "spectrum" ? "linear-gradient(90deg,#ff5a1f,#facc15,#2ecc71,#4cc9f0)" : hx(sc.pred)}"></i>Model Gaze</span>`,
+          `<span><i style="background:${hx(sc.gt)}"></i>GT Gaze</span>`,
+          `<span><i style="background:${hx(sc.head)}"></i>Head Rig</span>`,
+          `<span><i style="background:${hx(sc.ray)}"></i>Eye Ray</span>`,
+          `<span><i style="background:#6b7280"></i>2 s Context</span>`,
+          `<span><i class="dot" style="background:${hx(sc.mark)}"></i>Active Point</span>`,
+        ].join("");
+      }
+
+      function renderTranscript() {
+        const box = $("tx_list");
+        const texts = currentItem.texts || [];
+        if (!texts.length) {
+          box.innerHTML = `<div class="sub">（無発話 / no emission in this rollout）</div>`;
+          return;
+        }
+        box.innerHTML = texts.map((t, i) => {
+          const step = t.step != null ? t.step : Math.round((t.start || 0) * (currentItem.hz || 30));
+          const raw = t.raw && t.raw !== t.text ? `<div class="tx-raw">raw: ${escapeHtml(t.raw)}</div>` : "";
+          return `<div class="tx-row" data-i="${i}" data-step="${step}">
+            <div class="tx-time">
+              <span>${fmt(t.start, 2)}s – ${fmt(t.end, 2)}s</span>
+              <span>p=${fmt(t.onset_prob, 3)} [${escapeHtml(t.trigger || "onset")}]</span>
+            </div>
+            <div class="tx-text">${escapeHtml(t.text || "")}</div>
+            ${raw}
+          </div>`;
+        }).join("");
+        box.querySelectorAll(".tx-row").forEach(el => {
+          el.onclick = () => {
+            curIdx = clamp(parseInt(el.dataset.step, 10) || 0, 0, (currentItem.n_steps || 1) - 1);
+            lastPaintedIdx = -1;
+            paintFrame(true);
+          };
+        });
+      }
+
+      function renderCards() {
+        const m = currentItem.metrics || {};
+        const fde = m.fde_050 != null ? m.fde_050 : m["fde_0.50s_mm"];
+        const ade = m.ade != null ? m.ade : m["ade_0.50s_mm"];
+        const cards = [
+          ["Trajectory Accuracy", [
+            ["FDE 0.50 s", fmt(fde, 1) + " mm", cls(fde, 60)],
+            ["ADE", fmt(ade, 1) + " mm", ""],
+            ["FDE 1.00 s", fmt(m["fde_1.00s_mm"], 1) + " mm", ""],
+            ["Fix F1 0.5 s", fmt(m["fix_f1_0.50s"], 3), ""],
+          ]],
+          ["Raycast Grounding", [
+            ["Miss Rate", fmt((m.miss_rate || 0) * 100, 1) + " %", cls(m.miss_rate, 0.25)],
+            ["Gaze Path", fmt(m.gaze_path, 0) + " mm", ""],
+            ["GT Path", fmt(m.gt_gaze_path, 0) + " mm", ""],
+            ["Path Ratio", fmt(m.path_ratio, 2), (m.path_ratio >= 0.5 && m.path_ratio <= 2) ? "ok" : "bad"],
+          ]],
+          ["Head Rig Kinematics", [
+            ["Travel Ratio", fmt(m.head_travel_ratio, 2), cls(m.head_travel_ratio, 0.5, true)],
+            ["Pred Head Path", fmt(m.head_path, 0) + " mm", ""],
+            ["GT Head Path", fmt(m.gt_head_path, 0) + " mm", ""],
+            ["Speed p95", fmt(m.head_speed_p95_mm, 0) + " mm/s", cls(m.head_speed_p95_mm, 300)],
+          ]],
+          ["Vantage & Onset", [
+            ["Min View Dist", fmt(m.min_view_mm, 0) + " mm", cls(m.min_view_mm, 150, true)],
+            ["Mean View Dist", fmt(m.mean_view_mm, 0) + " mm", ""],
+            ["View Dist Err", fmt(m.view_err_mm, 0) + " mm", ""],
+            ["Onset Triggers", String(m.onset_trigger_count != null ? m.onset_trigger_count : 0), ""],
+          ]],
+        ];
+        $("cards").innerHTML = cards.map(([title, rows]) =>
+          `<div class="stat-card"><h4>${title}</h4>` +
+          rows.map(([k, v, c]) => `<div class="kv"><span>${k}</span><b class="${c}">${v}</b></div>`).join("") +
+          `</div>`
+        ).join("");
+      }
+
+      function renderLoss() {
+        const L = currentItem.loss || {};
+        const keys = Object.keys(L).filter(k => k !== "loss").sort();
+        const tb = $("lossTbl").querySelector("tbody");
+        tb.innerHTML = "";
+        if (!keys.length) {
+          tb.innerHTML = `<tr><td colspan="4" class="sub">No loss components in payload.</td></tr>`;
+          return;
+        }
+        for (let i = 0; i < keys.length; i += 2) {
+          const a = keys[i], b = keys[i + 1];
+          tb.insertAdjacentHTML("beforeend",
+            `<tr><td>${escapeHtml(a)}</td><td class="num">${fmt(L[a], 4)}</td>` +
+            (b ? `<td>${escapeHtml(b)}</td><td class="num">${fmt(L[b], 4)}</td>` : `<td></td><td></td>`) +
+            `</tr>`
+          );
+        }
+        if (currentItem.loss_total != null) {
+          tb.insertAdjacentHTML("beforeend",
+            `<tr><td><b>total</b></td><td class="num"><b>${fmt(currentItem.loss_total, 4)}</b></td><td></td><td></td></tr>`
+          );
+        }
+      }
+
+      function renderBench() {
+        const tb = $("benchTbl").querySelector("tbody");
+        tb.innerHTML = "";
+        if (!entries.length) return;
+        let best = Infinity, bestId = null;
+        entries.forEach(r => {
+          const v = r.metrics && (r.metrics.fde_050 != null ? r.metrics.fde_050 : r.metrics["fde_0.50s_mm"]);
+          if (v != null && v < best) { best = v; bestId = r.id; }
+        });
+        entries.forEach((r, idx) => {
+          const m = r.metrics || {};
+          const fde = m.fde_050 != null ? m.fde_050 : m["fde_0.50s_mm"];
+          const ade = m.ade != null ? m.ade : m["ade_0.50s_mm"];
+          tb.insertAdjacentHTML("beforeend",
+            `<tr class="${r.id === bestId ? "best" : ""}" style="cursor:pointer" data-idx="${idx}">
+              <td>${escapeHtml(r.label || r.id)}</td>
+              <td class="num">${r.n_steps != null ? r.n_steps : "—"}</td>
+              <td class="num">${fmt(fde, 1)}</td>
+              <td class="num">${fmt(ade, 1)}</td>
+              <td class="num">${fmt((m.miss_rate || 0) * 100, 1)}%</td>
+              <td class="num">${fmt(m.head_travel_ratio, 2)}</td>
+              <td class="num">${fmt(m.path_ratio, 2)}</td>
+              <td class="num">${fmt(m.min_view_mm, 0)}</td>
+              <td class="num">${m.onset_trigger_count != null ? m.onset_trigger_count : "—"}</td>
+            </tr>`
+          );
+        });
+        tb.querySelectorAll("tr[data-idx]").forEach(tr => {
+          tr.onclick = () => {
+            const idx = parseInt(tr.dataset.idx, 10);
+            $("sel_item").value = String(idx);
+            loadEntry(idx);
+          };
+        });
+      }
+
+      const MC_DEFAULT = {
+        cloud: "12288 global + 4096 foveal = 16384 × 10",
+        tokens: "384 + 192 = 576 tok, d=64",
+        token_dropout: 0.2,
+        ctx: "1–3 s @30 Hz · 1053-d (27 kin + 1024 e5 + mask + onset)",
+        flow: "6-D [Δeye‖Δhead] · σ=0.12 · K=8 train / 16 eval",
+        raycast: "r_hit=0.06 · min|cos inc|=0.20 · 64 samples · 16384-pt proxy",
+        head: "v≤250 mm/s · drag γ=0.85 · envelope 0.90·R · seed clamped",
+        fovea: "8-comp GMM · σ∈[0.02,0.25] · reg 0.10",
+        onset: "30 Hz head · rising edge p>thr · no timers / fallback",
+        text: "resampler 16 tok + desc = 151 prefix → frozen Qwen2.5-1.5B · ≤24 tok · ≤48 ch",
+        jepa: "EMA τ=0.996 · VICReg var+cov · GT enters only via flow velocity MSE",
+        hug: "150 mm hinge",
+      };
+
+      function renderDiagram() {
+        const MC = Object.assign({}, MC_DEFAULT, (manifest && manifest.model_constants) || {});
+        $("dgInstr").innerHTML = "<b>Visitor Instruction (Frozen Prompt)</b>" +
+          escapeHtml((manifest && manifest.instruction_ja) || "（見学者プロンプト）");
+
+        if (dgMode === "simple") {
+          $("dgSubtitle").textContent = "— Simple Overview";
+          $("dgStages").style.display = "none";
+          $("dgSchematicBody").innerHTML = `
+            <div class="sch-row">
+              <div class="mod m-in"><b>1. INPUT</b><span>2 s gaze ctx [60,1053]\ncloud [16384,10]\nJA instruction</span></div>
+              <div class="mod m-enc"><b>2. ENCODERS</b><span>surface 384+192 tok\ntok-drop ${MC.token_dropout}\nZ_ctx [60,64]</span></div>
+              <div class="mod m-flow"><b>3. FLOW-JEPA</b><span>${MC.flow}\n${MC.jepa}</span></div>
+              <div class="mod m-ray"><b>4. GROUNDING</b><span>${MC.raycast}\n${MC.head}</span></div>
+              <div class="mod m-out"><b>5. OUTPUT 30Hz</b><span>gaze path on mesh\nhead 6-DoF + vantage\nonset-triggered JA</span></div>
+            </div>
+            <div class="sch-row full-3" style="margin-top:8px;">
+              <div class="mod m-ray"><b>ONSET GATE</b><span>${MC.onset}</span></div>
+              <div class="mod m-enc" style="grid-column:span 2;"><b>COMMENTARY DECODER</b><span>${MC.text}</span></div>
+            </div>`;
+        } else {
+          $("dgSubtitle").textContent = "— Complete Module & Curriculum Map";
+          $("dgStages").style.display = "grid";
+          $("dgSchematicBody").innerHTML = `
+            <div class="sch-row full-3">
+              <div class="mod m-in"><b>STREAM &amp; CLOUD</b><span>90→30 Hz SG(5,2) + I-VT\n${MC.cloud}\n${MC.ctx}</span></div>
+              <div class="mod m-enc"><b>SURFACE &amp; CONTEXT</b><span>PTv3+MLP Voronoi pool\n${MC.tokens} · drop ${MC.token_dropout}\n2× TransformerEnc + cross-attn</span></div>
+              <div class="mod m-flow"><b>HORIZON &amp; RECTIFIED FLOW</b><span>15 queries → Ẑ [B,15,64]\n${MC.flow}\n${MC.jepa}</span></div>
+            </div>
+            <div class="sch-row full-3" style="margin-top:8px;">
+              <div class="mod m-ray"><b>PHYSICS &amp; VANTAGE</b><span>${MC.raycast}\n${MC.head}\n${MC.hug}</span></div>
+              <div class="mod m-flow"><b>AUX &amp; ONSET HEADS</b><span>${MC.fovea}\n${MC.onset}</span></div>
+              <div class="mod m-out"><b>FROZEN SLM &amp; OUTPUT</b><span>${MC.text}\n30 Hz gaze/head/onset/JA</span></div>
+            </div>`;
+        }
+
+        const L = (manifest && manifest.diagrams) || {};
+        const objId = currentItem && currentItem.id;
+        const figSimple = L.paper_figures_simple && objId && L.paper_figures_simple[objId];
+        const figFull = (L.paper_figures_full && objId && L.paper_figures_full[objId]) ||
+                        (L.paper_figures && objId && L.paper_figures[objId]);
+        $("dgLinks").innerHTML = [
+          L.simple ? `<a href="${resolveAsset(L.simple)}" target="_blank">Model Simple (SVG/PNG)</a>` : "",
+          L.full ? `<a href="${resolveAsset(L.full)}" target="_blank">Model Complete (SVG/PNG)</a>` : "",
+          figSimple ? `<a href="${resolveAsset(figSimple)}" target="_blank">${escapeHtml(objId)} Simple Figure</a>` : "",
+          figFull ? `<a href="${resolveAsset(figFull)}" target="_blank">${escapeHtml(objId)} Complete Figure</a>` : "",
+          L.sheet_simple ? `<a href="${resolveAsset(L.sheet_simple)}" target="_blank">All Objects Simple Sheet</a>` : "",
+          L.sheet_full ? `<a href="${resolveAsset(L.sheet_full)}" target="_blank">All Objects Complete Sheet</a>` : "",
+        ].filter(Boolean).join("");
+
+        const SC = (manifest && manifest.stage_config) || {};
+        const A_ = SC.A || {}, B_ = SC.B || {}, C_ = SC.C || [];
+        $("dgStages").innerHTML = `
+          <div class="dg-stage"><b>Stage A · Trajectory Only</b><pre>horizons ${A_.horizons || "2,3,5,8 s"}
+stride ${A_.stride || "1 s"} · ctx ${A_.ctx || "1–3 s"}
+epochs ${A_.epochs || 16} · lr ${A_.lr || 3e-4}
+onset pos_w ${A_.onset_pos_weight || 8}
+text: ${A_.text || "frozen (Qwen never runs)"}</pre></div>
+          <div class="dg-stage"><b>Stage B · Text Head Only</b><pre>pre ${B_.pre || "3–8 s"} + post ${B_.post || "0.5–2 s"}
+rate ${B_.rate || "8 Hz"} · epochs ${B_.epochs || 10}
+lr_text ${B_.lr_text || 5e-5} · text_w ${B_.text_weight || 1.0}
+backbone: ${B_.backbone || "frozen"}</pre></div>
+          <div class="dg-stage"><b>Stage C1–6 · Joint Curriculum</b><pre>${
+            (C_.length ? C_ : [{ stage: 1, window: 5, stride: 2, detach: 2, lr_traj: 1e-5, epochs: 4 }])
+              .map(s => `C${s.stage}: win ${s.window}s · str ${s.stride}s · det ${s.detach} · lr ${s.lr_traj} · ${s.epochs}ep`)
+              .join("\n")
+          }</pre></div>`;
+
+        drawDiagCanvases();
+      }
+
+      function drawDiagCanvases() {
+        if (!currentItem) return;
+        const it = currentItem;
+
+        const cvIn = $("dgIn");
+        if (cvIn) {
+          const w = cvIn.clientWidth || 280, h = cvIn.clientHeight || 220;
+          if (cvIn.width !== w || cvIn.height !== h) { cvIn.width = w; cvIn.height = h; }
+          const c = cvIn.getContext("2d");
+          c.clearRect(0, 0, w, h);
+          const V = (currentMesh && (currentMesh.verts || currentMesh.surf)) || [];
+          const xs = [], zs = [];
+          const step = Math.max(1, Math.floor(V.length / 1200));
+          for (let i = 0; i < V.length; i += step) { xs.push(V[i][0]); zs.push(V[i][2]); }
+          const ctx = (it.ctx || []).map(p => [p[0], p[2]]);
+          ctx.forEach(p => { xs.push(p[0]); zs.push(p[1]); });
+          if (xs.length) {
+            const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+            const px = x => 12 + (x - x0) / Math.max(x1 - x0, 1e-6) * (w - 24);
+            const pz = z => h - 12 - (z - z0) / Math.max(z1 - z0, 1e-6) * (h - 28);
+            c.fillStyle = "rgba(176, 137, 104, 0.45)";
+            for (let i = 0; i < V.length; i += step) {
+              c.fillRect(px(V[i][0]), pz(V[i][2]), 1.6, 1.6);
+            }
+            c.strokeStyle = "#f59e0b";
+            c.lineWidth = 2.2;
+            c.beginPath();
+            ctx.forEach((p, i) => i ? c.lineTo(px(p[0]), pz(p[1])) : c.moveTo(px(p[0]), pz(p[1])));
+            c.stroke();
+            if (ctx.length) {
+              c.fillStyle = "#ffd166";
+              c.beginPath();
+              c.arc(px(ctx[ctx.length - 1][0]), pz(ctx[ctx.length - 1][1]), 4, 0, Math.PI * 2);
+              c.fill();
+            }
+          }
+          c.fillStyle = "#9ca3af";
+          c.font = "600 10px ui-monospace, monospace";
+          c.fillText(`${ctx.length} f context · ${V.length.toLocaleString()} mesh verts`, 10, 14);
+        }
+
+        const cvOut = $("dgOut");
+        if (cvOut) {
+          const w = cvOut.clientWidth || 280, h = cvOut.clientHeight || 220;
+          if (cvOut.width !== w || cvOut.height !== h) { cvOut.width = w; cvOut.height = h; }
+          const c = cvOut.getContext("2d");
+          c.clearRect(0, 0, w, h);
+          const P = (it.pred || []).map(p => [p[0], p[2]]);
+          const G = (it.gt || []).map(p => [p[0], p[2]]);
+          const xs = P.concat(G).map(p => p[0]), zs = P.concat(G).map(p => p[1]);
+          if (xs.length) {
+            const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+            const px = x => 12 + (x - x0) / Math.max(x1 - x0, 1e-6) * (w - 24);
+            const pz = z => h - 12 - (z - z0) / Math.max(z1 - z0, 1e-6) * (h - 28);
+            c.strokeStyle = "rgba(156, 163, 175, 0.55)";
+            c.setLineDash([4, 4]);
+            c.lineWidth = 1.2;
+            c.beginPath();
+            G.forEach((p, i) => i ? c.lineTo(px(p[0]), pz(p[1])) : c.moveTo(px(p[0]), pz(p[1])));
+            c.stroke();
+            c.setLineDash([]);
+
+            c.lineWidth = 2.2;
+            for (let i = 1; i < P.length; i++) {
+              const col = rampColor(i / Math.max(1, P.length - 1));
+              c.strokeStyle = `rgb(${col[0] * 255 | 0},${col[1] * 255 | 0},${col[2] * 255 | 0})`;
+              c.beginPath();
+              c.moveTo(px(P[i - 1][0]), pz(P[i - 1][1]));
+              c.lineTo(px(P[i][0]), pz(P[i][1]));
+              c.stroke();
+            }
+            (it.texts || []).forEach(t => {
+              const i = clamp(Math.round((t.start || 0) * (it.hz || 30)), 0, P.length - 1);
+              if (!P[i]) return;
+              c.fillStyle = "#ffd166";
+              c.strokeStyle = "#0e1117";
+              c.lineWidth = 1.2;
+              c.beginPath();
+              c.arc(px(P[i][0]), pz(P[i][1]), 3.8, 0, Math.PI * 2);
+              c.fill();
+              c.stroke();
+            });
+          }
+          c.fillStyle = "#9ca3af";
+          c.font = "600 10px ui-monospace, monospace";
+          c.fillText(`${P.length} steps · colour = time · gold = emission`, 10, 14);
+        }
+
+        const uBox = $("dgUttsBox");
+        if (uBox) {
+          const texts = it.texts || [];
+          uBox.innerHTML = `<b>Emitted Utterances (${texts.length})</b>` +
+            (texts.length
+              ? texts.slice(0, 5).map((t, i) => `<div>[${fmt(t.start, 1)}s] ${escapeHtml(t.text)}</div>`).join("")
+              : `<div style="color:#9ca3af">（無発話 / no emission）</div>`);
+        }
+      }
+
+      function paintFrame(force) {
+        if (!currentItem) return;
+        const N = currentItem.n_steps || (currentItem.pred || []).length;
+        const i = clamp(curIdx, 0, Math.max(0, N - 1));
+        if (!force && i === lastPaintedIdx) return;
+        lastPaintedIdx = i;
+
+        povView.setFrame(i);
+        ctrlView.setFrame(i);
+
+        const hz = currentItem.hz || 30;
+        const t = i / hz;
+        $("seek").value = String(i);
+        $("seekLbl").textContent = t.toFixed(2) + " s";
+
+        const err = (currentItem.err || [])[i];
+        const ms = (currentItem.miss || [])[i];
+        const fx = (currentItem.fix_prob || [])[i];
+        const on = (currentItem.onset_prob || [])[i];
+        const vd = (currentItem.view_dist || [])[i];
+        const hs = (currentItem.head_speed || [])[i];
+
+        $("hudChips").innerHTML = [
+          `<span class="chip">t <b>${t.toFixed(2)}s</b></span>`,
+          `<span class="chip">step <b>${i + 1}/${N}</b></span>`,
+          `<span class="chip ${err != null && err < 80 ? "ok" : "bad"}">err <b>${fmt(err, 0)}mm</b></span>`,
+          `<span class="chip ${ms != null && ms < 0.5 ? "ok" : "bad"}">miss <b>${fmt(ms, 2)}</b></span>`,
+          `<span class="chip info">view <b>${fmt(vd, 0)}mm</b></span>`,
+          `<span class="chip">head <b>${fmt(hs, 0)}mm/s</b></span>`,
+          `<span class="chip">fix <b>${fmt(fx, 2)}</b></span>`,
+          `<span class="chip">onset <b>${fmt(on, 3)}</b></span>`,
+        ].join("");
+
+        const texts = currentItem.texts || [];
+        let activeUtt = null;
+        document.querySelectorAll(".tx-row").forEach((el, k) => {
+          const s = texts[k];
+          if (!s) return;
+          const active = t >= (s.start || 0) - 0.05 && t <= (s.end || 0) + 0.8;
+          el.classList.toggle("active", active);
+          if (active) activeUtt = s;
+        });
+        $("hud_utt").textContent = activeUtt ? activeUtt.text : "（無発話 / Silent）";
+
+        const thr = (currentItem.onset && currentItem.onset.threshold) != null ? currentItem.onset.threshold : 0.5;
+        drawSpark($("spErr"), currentItem.err || [], i, "#2ecc71");
+        drawSpark($("spMiss"), currentItem.miss || [], i, "#e63946", { max: 1, band: 0.25 });
+        drawSpark($("spView"), currentItem.view_dist || [], i, "#4cc9f0", { band: 150 });
+        drawSpark($("spHead"), currentItem.head_speed || [], i, "#a78bfa", { band: 250 });
+        drawSpark($("spOnset"), currentItem.onset_prob || [], i, "#f59e0b", { max: 1, band: thr });
+        drawSpark($("spFix"), currentItem.fix_prob || [], i, "#ffd166", { max: 1, band: 0.5 });
+      }
+
+      async function fetchJson(url) {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
+        return res.json();
+      }
+
+      async function fetchMeshCached(meshFile) {
+        if (!meshFile) return { verts: [], faces: [], meshRadius: 180 };
+        if (meshCache.has(meshFile)) return meshCache.get(meshFile);
+        const data = await fetchJson(resolveAsset(meshFile));
+        meshCache.set(meshFile, data);
+        return data;
+      }
+
+      function normaliseItem(raw) {
+        const it = Object.assign({}, raw);
+        const hz = it.hz || it.target_hz || 30;
+        it.hz = hz;
+        const pred = it.pred || [];
+        it.n_steps = it.n_steps || pred.length;
+        const N = it.n_steps;
+        const pad = (a, d) => {
+          const o = (a || []).slice(0, N);
+          while (o.length < N) o.push(d);
+          return o;
+        };
+        it.gt = pad(it.gt, null).map((v, i) => v || pred[i] || [0, 0, 0]);
+        it.head = (it.head && it.head.length) ? pad(it.head, null).map((v, i) => v || it.head[it.head.length - 1]) : [];
+        it.eye = (it.eye && it.eye.length) ? pad(it.eye, null).map((v, i) => v || it.eye[it.eye.length - 1]) : it.head;
+        it.ctx = it.ctx || [];
+        it.miss = pad(it.miss, 0);
+        it.fix_prob = pad(it.fix_prob, 0.5);
+        it.onset_prob = pad(it.onset_prob, 0);
+        it.texts = (it.texts || []).map(t => ({
+          start: t.start != null ? t.start : t.timestamp_sec,
+          end: t.end != null ? t.end : t.end_sec,
+          step: t.step != null ? t.step : Math.round((t.start != null ? t.start : t.timestamp_sec || 0) * hz),
+          trigger: t.trigger || "onset",
+          text: t.text || "",
+          raw: t.raw || t.text_raw || "",
+          onset_prob: t.onset_prob,
+        }));
+        return it;
+      }
+
+      async function loadEntry(idx) {
+        const entry = entries[idx];
+        if (!entry) return;
+        $("status_sub").textContent = `Loading ${entry.id}…`;
+        const [rawItem, mesh] = await Promise.all([
+          fetchJson(resolveAsset(entry.file)),
+          fetchMeshCached(entry.meshFile),
+        ]);
+        currentItem = normaliseItem(rawItem);
+        currentMesh = mesh;
+        curIdx = 0;
+        isPlaying = false;
+        $("btn_play").textContent = "▶ Play";
+
+        const N = currentItem.n_steps;
+        $("seek").max = String(Math.max(0, N - 1));
+        $("seek").value = "0";
+        $("seekEnd").textContent = ((N - 1) / (currentItem.hz || 30)).toFixed(2) + " s";
+        $("lbl_art_type").textContent = currentItem.artifact_type || "";
+        $("tagPhase").innerHTML = `phase <b>${currentItem.phase || "—"}</b> · stage <b>${currentItem.stage != null ? currentItem.stage : "—"}</b>`;
+        $("status_sub").textContent = `${entry.label || entry.id} (${N} frames @ ${currentItem.hz} Hz)`;
+
+        povView.build(mesh, currentItem);
+        ctrlView.build(mesh, currentItem);
+        povView.applyOptions();
+        ctrlView.applyOptions();
+
+        renderLegend();
+        renderTranscript();
+        renderCards();
+        renderLoss();
+        renderBench();
+        renderDiagram();
+
+        lastPaintedIdx = -1;
+        paintFrame(true);
+      }
+
+      function wireEvents() {
+        $("sel_item").onchange = e => loadEntry(parseInt(e.target.value, 10) || 0);
+        $("sel_pal").onchange = e => {
+          S.pal = e.target.value;
+          if (currentItem && currentMesh) {
+            povView.build(currentMesh, currentItem);
+            ctrlView.build(currentMesh, currentItem);
+            povView.applyOptions();
+            ctrlView.applyOptions();
+            renderLegend();
+            lastPaintedIdx = -1;
+            paintFrame(true);
+          }
+        };
+        $("rng_trail").oninput = e => {
+          S.trail = parseInt(e.target.value, 10) || 240;
+          $("lbl_trail").textContent = S.trail + " pts";
+          lastPaintedIdx = -1;
+          paintFrame(true);
+        };
+        $("sel_speed").onchange = e => { S.speed = parseFloat(e.target.value) || 1.0; };
+
+        $("btn_play").onclick = () => {
+          isPlaying = !isPlaying;
+          lastWall = performance.now();
+          $("btn_play").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
+        };
+        $("btn_restart").onclick = () => {
+          isPlaying = false;
+          $("btn_play").textContent = "▶ Play";
+          curIdx = 0;
+          lastPaintedIdx = -1;
+          paintFrame(true);
+        };
+        $("btn_reset_pov").onclick = () => povView.resetCamera(curIdx);
+        $("btn_reset_ctrl").onclick = () => ctrlView.resetCamera(curIdx);
+        $("chk_pov").onchange = e => {
+          S.povLock = e.target.checked;
+          lastPaintedIdx = -1;
+          paintFrame(true);
+        };
+
+        const bindChk = (id, key) => {
+          $(id).onchange = e => {
+            S[key] = e.target.checked;
+            povView.applyOptions();
+            ctrlView.applyOptions();
+          };
+        };
+        bindChk("chk_gt", "gt");
+        bindChk("chk_head", "head");
+        bindChk("chk_ray", "ray");
+        bindChk("chk_ctx", "ctx");
+        bindChk("chk_wire", "wire");
+
+        $("seek").oninput = e => {
+          isPlaying = false;
+          $("btn_play").textContent = "▶ Play";
+          curIdx = parseInt(e.target.value, 10) || 0;
+          lastPaintedIdx = -1;
+          paintFrame(true);
+        };
+
+        $("btn_dg_simple").onclick = () => {
+          dgMode = "simple";
+          $("btn_dg_simple").classList.add("active");
+          $("btn_dg_full").classList.remove("active");
+          renderDiagram();
+        };
+        $("btn_dg_full").onclick = () => {
+          dgMode = "full";
+          $("btn_dg_full").classList.add("active");
+          $("btn_dg_simple").classList.remove("active");
+          renderDiagram();
+        };
+
+        $("btn_export_png").onclick = () => {
+          ctrlView.render();
+          const a = document.createElement("a");
+          a.href = ctrlView.renderer.domElement.toDataURL("image/png");
+          a.download = `jomon_${(currentItem && currentItem.id) || "view"}_step${curIdx + 1}.png`;
+          a.click();
+        };
+      }
+
+      async function boot() {
+        povView = createViewController($("mount_pov"), true);
+        ctrlView = createViewController($("mount_ctrl"), false);
+        wireEvents();
+
+        try {
+          manifest = await fetchJson(resolveAsset("manifest.json"));
+          entries = manifest.items || [];
+          $("tagApi").innerHTML = `site <b>${escapeHtml(manifest.site_version || "4.0")}</b> · ${escapeHtml(manifest.model_api || "jepa_v2.3")}`;
+          const ag = manifest.aggregate || {};
+          $("tagAgg").innerHTML = `FDE0.5 <b>${fmt(ag.fde_050_mm, 1)}</b> mm · miss <b>${fmt((ag.miss_rate || 0) * 100, 1)}</b>%`;
+          $("sel_item").innerHTML = entries.map((e, i) =>
+            `<option value="${i}">${escapeHtml(e.label || e.id)} (${e.n_steps || "?"} steps)</option>`
+          ).join("");
+          if (!entries.length) throw new Error("manifest.json contains no items");
+          await loadEntry(0);
+        } catch (err) {
+          $("status_sub").textContent = "Failed to load results_site/manifest.json";
+          $("banner").innerHTML = `<div class="note"><b>Could not load <code>results_site/manifest.json</code>.</b> Generate the site bundle first:<br>
+            <code>uv run python scripts/build_results_site.py --bundle replay_bundles/&lt;run&gt; --out_dir results_site --diagram_dir diagram_assets</code><br>
+            <span style="color:#9ca3af">(${escapeHtml(String(err.message || err))})</span></div>`;
+        }
+
+        let acc = 0;
+        function animate(now) {
+          const dt = Math.min((now - lastWall) / 1000, 0.05);
+          lastWall = now;
+          if (isPlaying && currentItem) {
+            acc += dt * S.speed * (currentItem.hz || 30);
+            if (acc >= 1) {
+              const adv = Math.floor(acc);
+              acc -= adv;
+              curIdx += adv;
+              const N = currentItem.n_steps || 1;
+              if (curIdx >= N - 1) {
+                curIdx = N - 1;
+                isPlaying = false;
+                $("btn_play").textContent = "▶ Play";
+              }
+              paintFrame(false);
+            }
+          } else {
+            acc = 0;
+          }
+          povView.render();
+          ctrlView.render();
+          requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+      }
+
+      boot();
+    })();
+  </script>
+
+  <!-- ============================================================
+       PAGE 2 script — architecture diagrams & module cut-outs (verbatim)
+       ============================================================ -->
+  <script>
+  "use strict";
+  const CW=240, CH=96;
+  const RX=[20, 400, 780, 1160, 1540];
+  const RY=[76, 206, 336, 466, 596];
+  const VB_W=1860, VB_H=760, BUS_Y=722, RIGHT_X=1820;
+
+  const NODES={
+   cloud:{c:0,r:0,k:"data",t:"cloud [B,16384,10]",s:"12288 global FPS + 4096 foveal",s2:"xyz‖normal‖rgb‖is_foveal"},
+   bias:{c:0,r:1,k:"data",t:"log_gaze_bias [B,16384]",s:"b = log(sw @ tw + 1e-6)",s2:"σ=8mm, τ=1.0s dwell kernel"},
+   ctx:{c:0,r:2,k:"data",t:"ctx_x [B,L,1053]",s:"27 kin ‖ 1024 e5 ‖ mask ‖ onset",s2:"variable horizon & ctx per batch"},
+
+   E1:{c:1,r:0,k:"train",t:"PTv3 ❄ + foveated enc",s:"576 tok (384+192), drop=0.2",s2:"Voronoi pool + gaze self-attn"},
+   E2:{c:1,r:2,k:"train",t:"context encoder f_θ",s:"Transformer ×2 + gaze cross-attn",s2:"Z_ctx [B,L,64] (GRU-free)"},
+
+   L1:{c:2,r:0,k:"train",t:"JEPA predictor",s:"horizon queries + cross-attn",s2:"Ẑ [B,H,64]"},
+   L2:{c:2,r:2,k:"frozen",t:"EMA target f̄_θ ❄",s:"τ=0.996, reads fut_kin",s2:"Z_tgt [B,H,64]"},
+   L3:{c:2,r:4,k:"frozen",t:"VICReg",s:"25·sim + 25·var(0.5) + 1·cov",s2:"anti-collapse, train-only"},
+
+   G3:{c:3,r:0,k:"train",t:"fixation head",s:"BCE on latents",s2:"stare vs jump referee"},
+   G4:{c:3,r:1,k:"train",t:"text: resampler + flow",s:"K=16 prefix + onset edge",s2:"24-tok cap · sanitize · trim 。"},
+   G5:{c:3,r:2,k:"frozen",t:"Qwen2.5-1.5B ❄ bf16",s:"[prefix][chat prompt] → decode",s2:"no LoRA · JA gate + retry"},
+   G1:{c:3,r:3,k:"train",t:"traj flow v_φ (6-D dir)",s:"cond [Ẑ‖gs‖eye‖hf] + aux head",s2:"eye_dir, head_fwd, head_pos"},
+   G2:{c:3,r:4,k:"train",t:"raycast to mesh",s:"T=64, stride=4, cos_inc>0.2",s2:"miss penalty if d > R_HIT"},
+
+   O1:{c:4,r:0,k:"data",t:"rollout (A→B→C1–C6)",s:"30 Hz rising-edge onset emit",s2:"feedback write-back + noise"},
+   O2:{c:4,r:1,k:"data",t:"p_mm + 4-view mesh",s:"norm·R + bbox_center",s2:"front/back/top/side · (x,-z,y)"},
+   O3:{c:4,r:2,k:"data",t:"commentary",s:"rising edge p > onset_thresh",s2:"sanitised JA sentence"},
+
+   p_fut:{pill:1,target:"L2",t:"fut_kin",s:"future kinematics (train)"},
+   p_utt:{pill:1,target:"G4",t:"utterance",s:"GT Japanese utterance"},
+   p_mesh:{pill:1,target:"G2",t:"mesh",s:"16384-pt raycast proxy"},
+  };
+
+  const EDGES=[
+   ["cloud","E1","12288+4096 pts"],
+   ["bias","E1","dwell weighting"],
+   ["bias","E2","gaze-biased cross-attn"],
+   ["ctx","E2","kin + speech window"],
+   ["E1","E2","576 surface tokens"],
+   ["E2","L1","temporal context"],
+   ["p_fut","L2","train target"],
+   ["L2","L3","target latent stats"],
+   ["L1","G3","fixation readout"],
+   ["L1","G4","semantic summary"],
+   ["L1","G1","future latents"],
+   ["E1","G1","global shape s","lane_e1_g1"],
+   ["G1","G2","eye ray + head pos"],
+   ["p_mesh","G2","raycast proxy"],
+   ["G2","O1","on-surface hits","lane_g2_o1"],
+   ["G3","O1","fixation flags"],
+   ["p_utt","G4","GT speech"],
+   ["G4","G5","soft prefix tokens"],
+   ["G5","O3","timestamped JA"],
+   ["O1","O2","normalized traj"],
+   ["O1","E2","closed-loop feedback","bus"],
+  ];
+
+  const DASH=new Set(["L2>L3","O1>E2"]);
+  const STROKE={train:"var(--train)",frozen:"var(--frozen)",data:"#b9b2a6"};
+
+  function box(id){
+    const n=NODES[id];
+    if(n.pill){
+      const T=box(n.target);
+      const pw=84, ph=26;
+      const gx=T.x+T.w-pw-8, gy=T.y-ph-22;
+      return{x:gx,y:gy,w:pw,h:ph,cx:gx+pw/2,cy:gy+ph/2};
+    }
+    return{x:RX[n.c],y:RY[n.r],w:CW,h:CH,cx:RX[n.c]+CW/2,cy:RY[n.r]+CH/2};
+  }
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+  function nodeSVG(id){
+    const n=NODES[id],b=box(id);
+    if(n.pill){
+      return `<g><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="13" fill="#fff" stroke="#b9b2a6" stroke-width="1.2"/>
+        <text class="lbls" x="${b.cx}" y="${b.cy+3.5}" text-anchor="middle">${esc(n.t)}</text></g>`;
+    }
+    const dash=n.k==="frozen"?' stroke-dasharray="6 4"':'';
+    return `<g><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="7" fill="#fff"
+      stroke="${STROKE[n.k]}" stroke-width="1.6"${dash}/>
+      <text class="nt" x="${b.x+12}" y="${b.y+28}">${esc(n.t)}</text>
+      <text class="ns" x="${b.x+12}" y="${b.y+50}">${esc(n.s)}</text>
+      <text class="ns" x="${b.x+12}" y="${b.y+70}">${esc(n.s2||"")}</text></g>`;
+  }
+
+  function edgeSVG(e){
+    const [s,t,lbl,kind]=e, A=box(s), B=box(t);
+    let d,lx,ly,anch="middle";
+    if(kind==="bus"){
+      d=`M ${A.x+A.w} ${A.cy} H ${RIGHT_X} V ${BUS_Y} H ${B.cx} V ${B.y+B.h}`;
+      lx=(RIGHT_X+B.cx)/2; ly=BUS_Y-6;
+    } else if(kind==="lane_e1_g1"){
+      const mx=RX[1]+CW+42, my=RY[2]+CH+17;
+      d=`M ${A.x+A.w} ${A.cy+18} H ${mx} V ${my} H ${B.x-42} V ${B.cy+18} H ${B.x}`;
+      lx=(mx+B.x-42)/2; ly=my-5;
+    } else if(kind==="lane_g2_o1"){
+      const mx=RX[3]+CW+56;
+      d=`M ${A.x+A.w} ${A.cy} H ${mx} V ${B.cy+20} H ${B.x}`;
+      lx=mx; ly=(A.cy+B.cy)/2;
+    } else if(NODES[s].pill){
+      d=`M ${A.cx} ${A.y+A.h} V ${B.y}`;
+      lx=A.cx-8; ly=(A.y+A.h+B.y)/2+3; anch="end";
+    } else if(NODES[s].c===NODES[t].c){
+      d=`M ${A.cx} ${A.y+A.h} V ${B.y}`;
+      lx=A.cx+8; ly=(A.y+A.h+B.y)/2+4; anch="start";
+    } else {
+      const sx=A.x+A.w, sy=A.cy, tx=B.x, ty=B.cy, dx=(tx-sx)*0.45;
+      d=`M ${sx} ${sy} C ${sx+dx} ${sy}, ${tx-dx} ${ty}, ${tx} ${ty}`;
+      lx=(sx+tx)/2; ly=(sy+ty)/2-6;
+    }
+    const path=`<path d="${d}" fill="none" stroke="#8a8378" stroke-width="1.5"
+      ${DASH.has(s+">"+t)?'stroke-dasharray="6 4"':''} marker-end="url(#arw)"/>`;
+    const text=`<text class="lbl" x="${lx}" y="${ly}" text-anchor="${anch}">${esc(lbl)}</text>`;
+    return {path, text};
+  }
+
+  function mainSVG(){
+    let g=`<svg viewBox="0 0 ${VB_W} ${VB_H}" width="100%" role="img" aria-label="model pipeline">
+    <defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0 0 L10 5 L0 10 z" fill="#8a8378"/></marker></defs>`;
+    ["INPUTS","ENCODERS","LATENT LEARNING","GENERATION","OUTPUTS"].forEach((h,i)=>{
+      g+=`<text class="colh" x="${RX[i]}" y="28">${h}</text>`;
+    });
+    const rendered=EDGES.map(edgeSVG);
+    for(const r of rendered) g+=r.path;
+    for(const id of Object.keys(NODES)) g+=nodeSVG(id);
+    for(const r of rendered) g+=r.text;
+    return g+"</svg>";
+  }
+
+  const CUTS={
+   E1:{in:["cloud","bias"],out:["E2","G1"]},
+   E2:{in:["ctx","bias","E1","O1"],out:["L1"]},
+   L1:{in:["E2"],out:["G1","G3","G4","L3"]},
+   L2:{in:["p_fut"],out:["L3"]},
+   L3:{in:["L1","L2"],out:[]},
+   G1:{in:["L1","E1"],out:["G2"]},
+   G2:{in:["G1","p_mesh"],out:["O1"]},
+   G3:{in:["L1"],out:["O1"]},
+   G4:{in:["L1","p_utt"],out:["G5"]},
+   G5:{in:["G4"],out:["O3"]},
+   O1:{in:["G2","G3"],out:["O2","E2"]},
+   O2:{in:["O1","p_mesh"],out:[]},
+  };
+  const LBL={"cloud>E1":"12288+4096 pts","bias>E1":"dwell weighting",
+   "bias>E2":"gaze-biased cross-attn","ctx>E2":"kin + speech window",
+   "E1>E2":"576 surface tokens","E2>L1":"temporal context",
+   "p_fut>L2":"future kinematics (train)","L1>L3":"predicted latent stats",
+   "L2>L3":"target latent stats","L1>G3":"fixation readout","L1>G4":"semantic summary",
+   "L1>G1":"predicted future latents","E1>G1":"global shape s","G1>G2":"eye ray + head pos",
+   "p_mesh>G2":"16384-pt proxy","G2>O1":"on-surface hits","G3>O1":"fixation flags",
+   "p_utt>G4":"GT Japanese utterance","G4>G5":"soft prefix tokens","G5>O3":"timestamped JA",
+   "O1>O2":"normalized trajectory","O1>E2":"closed-loop feedback","O2>":"4-view mesh + mm"};
+
+  function cutSVG(mid){
+    const c=CUTS[mid], ins=c.in, outs=c.out;
+    const rows=Math.max(ins.length,outs.length,1);
+    const BH=64, GAP=28, W=1120, H=rows*(BH+GAP)+80;
+    const cy=H/2;
+    let paths="", boxes="", labels="";
+    const yFor=(i,n)=> cy-(n-1)*(BH+GAP)/2 + i*(BH+GAP);
+
+    ins.forEach((id,i)=>{
+      const y=yFor(i,ins.length), n=NODES[id];
+      boxes+=`<rect x="12" y="${y-BH/2}" width="276" height="${BH}" rx="6" fill="#fff" stroke="#b9b2a6" stroke-width="1.4"/>
+        <text class="nt" x="26" y="${y-6}" font-size="13.5">${esc(n.t)}</text>
+        <text class="ns" x="26" y="${y+16}">${esc(n.s||"")}</text>`;
+      paths+=`<path d="M 288 ${y} C 350 ${y}, 370 ${cy}, 436 ${cy}" fill="none" stroke="#8a8378" stroke-width="1.5" marker-end="url(#arw2)"/>`;
+      labels+=`<text class="lbl" x="362" y="${(y+cy)/2-7}" text-anchor="middle">${esc(LBL[id+">"+mid]||"")}</text>`;
+    });
+
+    outs.forEach((id,i)=>{
+      const y=yFor(i,outs.length), n=NODES[id];
+      paths+=`<path d="M 684 ${cy} C 750 ${cy}, 770 ${y}, 832 ${y}" fill="none" stroke="#8a8378" stroke-width="1.5" marker-end="url(#arw2)"/>`;
+      labels+=`<text class="lbl" x="758" y="${(y+cy)/2-7}" text-anchor="middle">${esc(LBL[mid+">"+id]||"")}</text>`;
+      boxes+=`<rect x="832" y="${y-BH/2}" width="276" height="${BH}" rx="6" fill="#fff" stroke="#b9b2a6" stroke-width="1.4"/>
+        <text class="nt" x="846" y="${y-6}" font-size="13.5">${esc(n.t)}</text>
+        <text class="ns" x="846" y="${y+16}">${esc(n.s||"")}</text>`;
+    });
+
+    const n=NODES[mid];
+    boxes+=`<rect x="436" y="${cy-48}" width="248" height="96" rx="8" fill="#fdf6f2" stroke="var(--train)" stroke-width="2.2"/>
+      <text class="nt" x="452" y="${cy-16}" font-size="15">${esc(n.t)}</text>
+      <text class="ns" x="452" y="${cy+8}">${esc(n.s||"")}</text>
+      <text class="ns" x="452" y="${cy+28}">${esc(n.s2||"")}</text>`;
+
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="cut-out ${mid}">
+      <defs><marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8a8378"/></marker></defs>
+      ${paths}${boxes}${labels}</svg>`;
+  }
+
+  const META=[
+   {id:"E1",n:"Foveated surface encoder",tag:"PTv3 ❄ + Voronoi + token_dropout=0.2",cls:"frozen",
+    one:"Pools 12,288 global FPS and 4,096 foveal points (16,384 total) into 576 tokens (384 + 192) with gaze-biased self-attention and train-only token dropout.",
+    tech:"Splits cloud_feats [B,16384,10] into global (12,288) and foveal (4,096); fuses point_mlp with optional frozen PTv3 features; Voronoi-pools into 384 stride anchors + 192 FPS anchors using log-mean-exp gaze bias; applies train-only token_dropout (0.2) with bias flooring; refines via gaze-biased self-attention.",
+    params:"12,288 global + 4,096 foveal · 384 + 192 = 576 tokens · token_dropout=0.2 · bias clamp [-12, 6]",
+    shapes:[["cloud_feats","[B,16384,10]"],["pooled tokens","[B,576,d_model]"],["token_bias","[B,576]"]],
+    bullets:["Voronoi pooling guarantees every anchor has at least one point and keeps attention tractable.",
+     "Token dropout zeroes dropped token content with inverse scaling and floors their attention bias during training."],
+    an:"Sharp fovea where you look, coarse periphery elsewhere, plus a fading dwell memory.",
+    code:"models/encoders.py · FoveatedSurfaceEncoder / voronoi_pool"},
+   {id:"E2",n:"Context encoder f_θ (GRU-free)",tag:"trainable",cls:"train",
+    one:"Projects each 30 Hz context frame, adds positional embeddings, runs two pre-norm Transformer layers, and cross-attends to surface tokens with gaze bias.",
+    tech:"step_proj + positional embedding + 2-layer TransformerEncoder (norm_first=True, enable_nested_tensor=False) + GazeBiasCrossAttentionBlock over the 576 pooled surface tokens.",
+    params:"2 Transformer layers · GazeBiasCrossAttentionBlock · GRU-free",
+    shapes:[["ctx_x","[B,L,1053]"],["Z_ctx","[B,L,d_model]"]],
+    bullets:["Avoids recurrent fixed-point collapse over long rollouts.",
+     "Receives updated context windows via closed-loop feedback between chunks."],
+    an:"Reading the last window of gaze and head motion against the object's surface tokens.",
+    code:"models/trajectory_jepa.py · _StepContextEncoder"},
+   {id:"L1",n:"JEPA latent predictor",tag:"trainable",cls:"train",
+    one:"Learned horizon queries cross-attend to context latents to predict future horizon latents for flow, fixation, onset, and commentary.",
+    tech:"horizon_queries + slot_emb cross-attend to Z_ctx via MultiheadAttention + residual pre-norm FFN.",
+    params:"horizon_len=15 · d_model=64 (default) · shared across heads",
+    shapes:[["horizon_queries","[1,15,d_model]"],["pred_latents","[B,15,d_model]"]],
+    bullets:["Single shared latent representation feeds trajectory flow, fixation/onset heads, and text resampler.",
+     "Paired with target_encoder outputs for JEPA + VICReg supervision."],
+    an:"Anticipating the next half-second of looking in latent space.",
+    code:"models/trajectory_jepa.py · _predict_latents"},
+   {id:"L2",n:"EMA target encoder f̄_θ",tag:"frozen · EMA",cls:"frozen",
+    one:"Momentum-updated copy of the context encoder evaluating future kinematics without gradient flow.",
+    tech:"Updated after each optimizer step via EMA (decay=0.996) with buffers copied; locked in eval mode.",
+    params:"ema_decay=0.996 · eval-locked · no gradients",
+    shapes:[["fut_kin (padded)","[B,H,ctx_input_dim]"],["target_latents","[B,H,d_model]"]],
+    bullets:["Provides a slowly moving target representation to prevent representation collapse.",
+     "Never receives optimizer updates directly."],
+    an:"A steadier reference copy of the context encoder.",
+    code:"models/trajectory_jepa.py · update_ema_target"},
+   {id:"L3",n:"VICReg + JEPA latent loss",tag:"training-only",cls:"frozen",
+    one:"Combines SmoothL1 alignment with variance and covariance regularization across predicted and target latents.",
+    tech:"compute_vicreg_loss computes SmoothL1(z_pred, z_target, beta=0.5), variance hinge loss (std_target=0.5), and off-diagonal covariance penalty.",
+    params:"sim_coeff=25.0 · std_coeff=25.0 · cov_coeff=1.0 · std_target=0.5",
+    shapes:[["jepa_total","scalar"],["vicreg_var / cov","per-step diagnostics"]],
+    bullets:["Prevents dimensional collapse and trivial constant predictions.",
+     "Logs separate variance health for predicted and target latents."],
+    an:"Keeps latent features informative, varied, and decorrelated.",
+    code:"models/trajectory_jepa.py · compute_vicreg_loss"},
+   {id:"G1",n:"Trajectory rectified flow & aux head",tag:"trainable",cls:"train",
+    one:"Integrates rectified flow velocity over delta gaze/head directions while AuxKinematicHead predicts damped head velocity, position, fixation, and onset logits.",
+    tech:"FlowMatchingHead predicts velocity along linear noise-to-target paths conditioned on [lat+slot_emb, global_shape, last_eye_dir, last_head_fwd]; AuxKinematicHead integrates damped head velocity with drag=0.85.",
+    params:"STATE_DIM=6 · k_sample_train=4 · k_sample_eval=16 · head_drag=0.85",
+    shapes:[["cond","[B,H,d_model*2+6]"],["flow delta","[B,H,6]"],["head_pos_norm","[B,H,3]"]],
+    bullets:["Uses constant-in-time ctx_jitter offsets so finite differences do not amplify noise 30x/900x.",
+     "Supports origin_teacher_prob annealing during Phase A."],
+    an:"Samples smooth directional gaze updates and damped head motion.",
+    code:"models/trajectory_jepa.py · FlowMatchingHead / AuxKinematicHead"},
+   {id:"G2",n:"Transversality-gated mesh raycast",tag:"trainable",cls:"train",
+    one:"Marches rays from predicted eye origins along unit eye directions against the 16,384-point raycast proxy using proximity and incidence-angle gating.",
+    tech:"raycast_to_mesh samples t in [t_near, t_far], checks point distance < r_hit (0.06) and |normal · dir| > min_cos_inc (0.20), computes soft first-hit position, and falls back to nearest point with miss probability and ray_min_dist.",
+    params:"n_samples=64 · stride=4 · r_hit=0.06 · min_cos_inc=0.20",
+    shapes:[["origins / dirs","[B*H,3]"],["gaze_hit_norm","[B,H,3]"],["miss_prob","[B,H,1]"]],
+    bullets:["Differentiable soft first-hit weighting preserves gradients through raycast hits.",
+     "Penalizes misses when ray_min_dist exceeds r_hit."],
+    an:"Grounds gaze trajectories onto the artifact surface while penalizing off-mesh rays.",
+    code:"models/encoders.py · raycast_to_mesh"},
+   {id:"G4",n:"Text resampler, flow & onset trigger",tag:"trainable",cls:"train",
+    one:"Resamples latents + surface_desc into K=16 prefix tokens and emits Japanese commentary on the rising edge of p > onset_threshold at 30 Hz.",
+    tech:"PerceiverResampler maps latents to lm_hidden; optional text_flow models K=16 unit-RMS token embeddings; v2.3 rollout checks rising edges of onset_probs > onset_threshold frame-by-frame without min-gap or refractory timers.",
+    params:"num_latents=16 · max_pre_sec=5.0 · onset_threshold=0.50 (default)",
+    shapes:[["prefix","[B,16,lm_hidden]"],["text_flow x_t","[B,16,lm_hidden]"]],
+    bullets:["Uses causal frame ring buffer up to max_pre_sec + surface_desc.",
+     "Supports resampler or flow text source and onset or interval triggers."],
+    an:"Triggers single-sentence Japanese observations right as an utterance onset rises.",
+    code:"models/trajectory_jepa_text.py · rollout_autoregressive"},
+   {id:"G5",n:"Frozen Qwen2.5-1.5B decoder",tag:"frozen ❄",cls:"frozen",
+    one:"Generates Japanese commentary from RMS-calibrated prefix embeddings and chat prompt with no LoRA weights and post-processing sanitization.",
+    tech:"Qwen2.5-1.5B-Instruct loaded frozen in bf16; prefixes are RMS-scaled to match embedding RMS; outputs pass Japanese check, greedy retry fallback if needed, and sanitize_completion.",
+    params:"max_new_tokens=24 · stop_at_period=True · no LoRA",
+    shapes:[["inputs_embeds","[B,16+L,lm_hidden]"],["completion","Japanese sentence"]],
+    bullets:["Keeps LM parameters frozen to prevent memorization of training utterances.",
+     "Trims and sanitizes completions cleanly."],
+    an:"Decodes visual/kinematic prefixes into concise Japanese commentary.",
+    code:"models/text_heads.py · PretrainedSLMTextHead"},
+   {id:"O1",n:"Multi-stage rollout & replay export",tag:"inference / export",cls:"train",
+    one:"Runs closed-loop chunked rollouts across Phase A/B/C checkpoints and exports 3D replay bundles with metrics, snapshots, and mesh geometry.",
+    tech:"chunked_flow_rollout advances ctx_x with build_next_step_feature_vector and optional feedback noise; export_replay_bundle_2.py exports replays, eval metrics, summary_table.json, and manifest.json.",
+    params:"dt=1/30 s · feedback=True/False · upright transform (x, -z, y)",
+    shapes:[["pred_pos_mm","[N,3]"],["snapshots_5s","list[dict]"]],
+    bullets:["Applies inverse normalization (norm * R + bbox_center) for millimeter evaluation.",
+     "Exports full_mesh and 3D trajectories for multi-view rendering."],
+    an:"Produces reproducible 3D replay bundles and evaluation reports.",
+    code:"scripts/export_replay_bundle_2.py · _payload / run_export"},
+  ];
+
+  document.getElementById("mainDiagram").innerHTML=mainSVG();
+  document.getElementById("modules").innerHTML=META.map((m,i)=>`
+  <details${i<2?" open":""}>
+    <summary><span class="num">${String(i+1).padStart(2,"0")}</span>${m.n}
+      <span class="tag ${m.cls}">${m.tag}</span></summary>
+    <div class="body">
+      <div class="cut">${cutSVG(m.id)}</div>
+      <p class="one"><b>In one sentence.</b> ${m.one}</p>
+      <div class="tech"><span class="tl">Technical</span>${m.tech}</div>
+      <p class="params">key parameters — ${m.params}</p>
+      <table><tr><th>Tensor</th><th>Shape / value</th></tr>
+        ${m.shapes.map(s=>`<tr><td class="m">${esc(s[0])}</td><td class="m">${esc(s[1])}</td></tr>`).join("")}</table>
+      <ul>${m.bullets.map(b=>`<li>${b}</li>`).join("")}</ul>
+      <div class="analogy"><b>Like…</b> ${m.an}</div>
+      <p class="mono" style="color:var(--muted);margin:10px 0 0">${esc(m.code)}</p>
+    </div></details>`).join("");
+  </script>
+
+  <!-- ============================================================
+       PAGE SWITCHER — the only new script. Toggles the two pages,
+       syncs URL hash (#replay / #architecture), pauses playback via
+       the existing Play button when leaving the replay page.
+       ============================================================ -->
+  <script>
+    (function () {
+      "use strict";
+      var pr = document.getElementById("page-results");
+      var pa = document.getElementById("page-arch");
+      var T_REPLAY = "Model Output Replay — 3D Jōmon Artifact Gaze & Speech (v2.3)";
+      var T_ARCH = "Surface-Grounded Flow-Matching JEPA — Architecture & Training Stages (v2.3 / v5)";
+
+      function show(arch, setHash) {
+        pr.hidden = arch;
+        pa.hidden = !arch;
+        document.body.classList.toggle("on-arch", arch);
+        document.title = arch ? T_ARCH : T_REPLAY;
+        if (setHash) {
+          var h = arch ? "#architecture" : "#replay";
+          if (location.hash !== h) history.pushState(null, "", h);
+        }
+        window.scrollTo(0, 0);
+        if (arch) {
+          // pause replay through its own Play button (no internal code touched)
+          var b = document.getElementById("btn_play");
+          if (b && b.textContent.indexOf("Pause") !== -1) b.click();
+        } else {
+          // nudge the viewers' own resize handlers now that mounts are visible
+          window.dispatchEvent(new Event("resize"));
+        }
+      }
+
+      document.querySelectorAll(".nav-to-arch").forEach(function (b) {
+        b.addEventListener("click", function () { show(true, true); });
+      });
+      document.querySelectorAll(".nav-to-results").forEach(function (b) {
+        b.addEventListener("click", function () { show(false, true); });
+      });
+      window.addEventListener("hashchange", function () {
+        show(location.hash === "#architecture", false);
+      });
+      window.addEventListener("popstate", function () {
+        show(location.hash === "#architecture", false);
+      });
+      if (location.hash === "#architecture") show(true, false);
+    })();
+  </script>
+</body>
+</html>
